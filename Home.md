@@ -64,7 +64,7 @@ signalp3-register signalp-3.0.Linux.tar.Z \
 If any of the `*-register` scripts fail, please contact the authors or raise an issue on github (we'll try to have an FAQ setup soon).
 
 
-#### Docker and Podman
+#### Docker
 
 For docker and anything that supports docker images we have a [prebuilt container on DockerHub](https://hub.docker.com/repository/docker/predector/predector-base) containing all of the open-source components.
 To install the proprietary software we use this image as a base to build on with a new dockerfile.
