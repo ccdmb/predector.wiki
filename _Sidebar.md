@@ -1,2 +1,2 @@
-[Home](./home)
-[Install dependencies](./Install-dependencies)
+- [Home](./home)
+- [Install dependencies](./Install-dependencies)
