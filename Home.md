@@ -1,15 +1,5 @@
 # Predector
 
-## Table of contents
-
-- [Overview](#Overview)
-- [Install](#Installing-dependencies)
-- [Running the pipeline](#Running-the-pipeline)
-- [Advanced configuration](#Advanced-configuration)
-- [Running on supercomputers](#Running-on-supercomputers)
-- [Common installation issues](#Commo-installation-issues)
-- [FAQ](#FAQ)
-
 
 ## Overview
 
