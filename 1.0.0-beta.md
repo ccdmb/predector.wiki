@@ -351,7 +351,7 @@ Conda:
 ```bash
 nextflow run \
   -resume \
-  -r 0.1.0-alpha \
+  -r 1.0.0-beta \
   -with-conda /path/to/conda/env \
   ccdmb/predector \
   --phibase phibase-latest.fas \
@@ -363,7 +363,7 @@ Docker:
 ```bash
 nextflow run \
   -resume \
-  -r 0.1.0-alpha \
+  -r 1.0.0-beta \
   -profile docker \
   ccdmb/predector \
   --phibase phibase-latest.fas \
@@ -375,7 +375,7 @@ Singularity:
 ```bash
 nextflow run \
   -resume \
-  -r 0.1.0-alpha \
+  -r 1.0.0-beta \
   -with-singularity ./path/to/singularity.sif \
   ccdmb/predector \
   --phibase phibase-latest.fas \
@@ -524,7 +524,7 @@ In the config files, you can select these tasks by label.
 
 ### Running different pipeline versions.
 
-We pin the version of the pipeline to run in all of our example commands with the -r `0.1.0-alpha` parameter.
+We pin the version of the pipeline to run in all of our example commands with the `-r 1.0.0-beta` parameter.
 These flags are optional, but recommended so that you know which version you ran. Different versions of the pipelines may output different scores, use different parameters look etc. It also re-enforces the link between the pipeline version and the docker container tags.
 
 If you have previously run predector and want to update it to use a new version, you can either provide a new version to the `-r` parameter, and add the `-latest` flag to tell nextflow to pull new changes from the github repository.
