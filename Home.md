@@ -14,18 +14,21 @@
   - [Building the Singularity container the long way](#building-the-singularity-container-the-long-way)
 - [Copying environments to places where you don't have root user permission](#copying-environments-to-places-where-you-dont-have-root-user-permission)
 - [Common install issues](#common-install-issues)
-  - [Running with docker `Unable to find image 'predector/predector:0.1.0-alpha' locally`](#running-with-docker-unable-to-find-image-predectorpredector010-alpha-locally)
+  - [Running with docker `Unable to find image 'predector/predector:1.0.0-beta' locally`](#running-with-docker-unable-to-find-image-predectorpredector100-beta-locally)
   - [Running with singularity `ERROR : Failed to set loop flags on loop device: Resource temporarily unavailable`](#running-with-singularity-error--failed-to-set-loop-flags-on-loop-device-resource-temporarily-unavailable)
 - [Running the pipeline](#running-the-pipeline)
   - [Command line parameters](#command-line-parameters)
+  - [Profiles and configuration](#profiles-and-configuration)
+    - [Profiles](#profiles)
+    - [Custom configuration](#custom-configuration)
   - [Running different pipeline versions](#running-different-pipeline-versions)
-  - [Configuration](#configuration)
   - [Providing pre-downloaded Pfam and dbCAN datasets](#providing-pre-downloaded-pfam-and-dbcan-datasets)
 - [Pipeline output](#pipeline-output)
   - [`*-ranked.tsv`](#-rankedtsv)
   - [`*.gff3`](#gff3)
   - [Individual results tables](#individual-results-tables)
 - [FAQ](#faq)
+  - [What do predector "effector scores" actually mean?](#what-do-predector-effector-scores-actually-mean)
   - [How should I cite predector?](#how-should-i-cite-predector)
 
 Predector is a pipeline to run numerous secretome and fungal effector prediction tools, and to combine them in usable
@@ -42,7 +45,6 @@ We also seek to establish data informed best practises for secretome analysis ta
 Predector is designed to be run on complete predicted proteomes, as you would get after gene prediction or from databases like uniprot.
 Although the pipeline will happily run with processed mature proteins or peptide fragments, the analyses that are run as part of the pipeline are not
 intended for this purpose and any results from such input should be considered with **extreme caution**.
-
 
 
 ## Quick install
@@ -90,7 +92,7 @@ If the names below don't match the filenames you have exactly, adjust the comman
 For singularity and docker container building you may be prompted for your root password (via `sudo`).
 
 ```bash
-curl -s "https://raw.githubusercontent.com/ccdmb/predector/0.1.0-alpha/install.sh" \
+curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.0.0-beta/install.sh" \
 | bash -s <environment> \
     -3 signalp-3.0.Linux.tar.Z \
     -4 signalp-4.1g.Linux.tar.gz \
@@ -101,7 +103,7 @@ curl -s "https://raw.githubusercontent.com/ccdmb/predector/0.1.0-alpha/install.s
     -p phobius101_linux.tar.gz
 ```
 
-This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:0.1.0-alpha`) or singularity (file `./predector.sif`) containers.
+This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:1.0.0-beta`) or singularity (file `./predector.sif`) containers.
 
 **Take note of the message given upon completion**, which will tell you how to use the container or environment with predector.
 
@@ -133,25 +135,25 @@ Use one of the commands below using information given upon completion of depende
 Using conda:
 
 ```bash
-nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 0.1.0-alpha ccdmb/predector
+nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 1.0.0-beta ccdmb/predector
 ```
 
 Using docker:
 
 ```bash
-nextflow run -profile test,docker -resume -r 0.1.0-alpha ccdmb/predector
+nextflow run -profile test,docker -resume -r 1.0.0-beta ccdmb/predector
 
 # if your docker configuration requires sudo use this profile instead
-nextflow run -profile test,docker_sudo -resume -r 0.1.0-alpha ccdmb/predector
+nextflow run -profile test,docker_sudo -resume -r 1.0.0-beta ccdmb/predector
 ```
 
 Using singularity:
 
 ```bash
-nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 0.1.0-alpha ccdmb/predector
+nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 1.0.0-beta ccdmb/predector
 
 # or if you've build the container using docker and it's in your local docker registry.
-nextflow run -profile test,singularity -resume -r 0.1.0-alpha ccdmb/predector
+nextflow run -profile test,singularity -resume -r 1.0.0-beta ccdmb/predector
 ```
 
 ## Extended dependency install guide
@@ -174,7 +176,7 @@ First we create the conda environment, which includes the non-proprietary depend
 
 ```bash
 # Download the environment config file.
-curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/0.1.0-alpha/environment.yml
+curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/1.0.0-beta/environment.yml
 
 # Create the environment
 conda env create -f environment.yml
@@ -207,7 +209,7 @@ Modify the source `.tar` archive filenames in the command if necessary.
 Depending on how you installed docker you may need to use `sudo docker` in place of `docker`.
 
 ```bash
-curl -s https://raw.githubusercontent.com/ccdmb/predector/0.1.0-alpha/Dockerfile \
+curl -s https://raw.githubusercontent.com/ccdmb/predector/1.0.0-beta/Dockerfile \
 | docker build \
   --build-arg SIGNALP3=signalp-3.0.Linux.tar.Z \
   --build-arg SIGNALP4=signalp-4.1g.Linux.tar.gz \
@@ -216,12 +218,12 @@ curl -s https://raw.githubusercontent.com/ccdmb/predector/0.1.0-alpha/Dockerfile
   --build-arg PHOBIUS=phobius101_linux.tar.gz \
   --build-arg TMHMM=tmhmm-2.0c.Linux.tar.gz \
   --build-arg DEEPLOC=deeploc-1.0.All.tar.gz \
-  -t predector/predector:0.1.0-alpha \
+  -t predector/predector:1.0.0-beta \
   -f - \
   .
 ```
 
-Your container should now be available as `predector/predector:0.1.0-alpha` in your docker registry `docker images`.
+Your container should now be available as `predector/predector:1.0.0-beta` in your docker registry `docker images`.
 
 
 ### Building the Singularity container the long way
@@ -246,7 +248,7 @@ export TMHMM=tmhmm-2.0c.Linux.tar.gz
 export DEEPLOC=deeploc-1.0.All.tar.gz
 
 # Download the .def file
-curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/0.1.0-alpha/singularity.def
+curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/1.0.0-beta/singularity.def
 
 # Build the .sif singularity image.
 # Note that `sudo -E` is important, it tells sudo to keep the environment variables
@@ -260,7 +262,7 @@ If you've already built the container using docker, you can convert them to sing
 You don't need to use `sudo` even if your docker installation usually requires it.
 
 ```bash
-singularity build predector.sif docker-daemon://predector/predector:0.1.0-alpha
+singularity build predector.sif docker-daemon://predector/predector:1.0.0-beta
 ```
 
 
@@ -290,7 +292,7 @@ Docker containers can be saved as a tarball and copied wherever you like.
 
 ```bash
 # You could pipe this through gzip if you wanted.
-docker save predector/predector:0.1.0-alpha > predector.tar
+docker save predector/predector:1.0.0-beta > predector.tar
 ```
 
 And the on the other end
@@ -313,14 +315,14 @@ Hopefully, one of these options will work for you.
 
 ## Common install issues
 
-### Running with docker `Unable to find image 'predector/predector:0.1.0-alpha' locally`
+### Running with docker `Unable to find image 'predector/predector:1.0.0-beta' locally`
 
 This usually means that you haven't built the docker image locally.
 Remember that we cannot distribute some of the dependencies, so you need to build the container image and move it to where you'll be running.
 
 Please check that you have the docker container in your local registry:
 
-```
+```bash
 docker images
 ```
 
@@ -347,19 +349,37 @@ Assuming that you've installed the dependencies, and know which dependency syste
 Conda:
 
 ```bash
-nextflow run -resume -r 0.1.0-alpha -with-conda /path/to/conda/env ccdmb/predector --phibase phibase-latest.fas --proteome "my_proteomes/*.faa"
+nextflow run \
+  -resume \
+  -r 0.1.0-alpha \
+  -with-conda /path/to/conda/env \
+  ccdmb/predector \
+  --phibase phibase-latest.fas \
+  --proteome "my_proteomes/*.faa"
 ```
 
 Docker:
 
 ```bash
-nextflow run -resume -r 0.1.0-alpha -profile docker ccdmb/predector --phibase phibase-latest.fas --proteome "my_proteomes/*.faa"
+nextflow run \
+  -resume \
+  -r 0.1.0-alpha \
+  -profile docker \
+  ccdmb/predector \
+  --phibase phibase-latest.fas \
+  --proteome "my_proteomes/*.faa"
 ```
 
 Singularity:
 
 ```bash
-nextflow run -resume -r 0.1.0-alpha -with-singularity ./path/to/singularity.sif ccdmb/predector --phibase phibase-latest.fas --proteome "my_proteomes/*.faa"
+nextflow run \
+  -resume \
+  -r 0.1.0-alpha \
+  -with-singularity ./path/to/singularity.sif \
+  ccdmb/predector \
+  --phibase phibase-latest.fas \
+  --proteome "my_proteomes/*.faa"
 ```
 
 
@@ -400,20 +420,106 @@ Important parameters are:
 
 --outdir <path>
   Base directory to store the pipeline results
-  default: '${params.outdir}'
+  default: 'results'
 
 --tracedir <path>
   Directory to store pipeline runtime information
-  default: '${params.outdir}/pipeline_info'
+  default: 'results/pipeline_info'
 
 --chunk_size <int>
   The number of proteins to run as a single chunk in the pipeline
-  default: '${params.chunk_size}'
+  default: 5000
 
 --nostrip
   Don't strip the proteome filename extension when creating the output filenames
   default: false
 ```
+
+
+### Profiles and configuration
+
+Nextflow uses configuration files to specify how many cpus or RAM a task can use, or whether to use
+a SLURM scheduler on a supercomputing cluster etc.
+You can also use these config files to provide parameters.
+
+To select different configurations, you can either use one of the preset "profiles", or you can provide your own
+nextflow config files to the `-config` parameter <https://www.nextflow.io/docs/latest/config.html>.
+This enables you to tune the number of CPUs used per task etc to your own computing system.
+
+
+#### Profiles
+
+We have several available profiles that configure where to find software, cpu, memory etc.
+
+| type     | profile     | description                                                                                                                                                                |
+|----------|-------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| software | docker      | Run the processes in a docker container.                                                                                                                                   |
+| software | docker_sudo | Run the processes in a docker container, using `sudo docker`.                                                                                                              |
+| software | podman      | Run the processes in a container using `podman`.                                                                                                                           |
+| software | singularity | Run the process using singularity (by pulling it from the local docker registry). To use a singularity image file use the `-with-singularity image.sif` parameter instead. |
+| cpu    | c4          | Use up to 4 CPUs/cores per computer/node.                                                                                                                                  |
+| cpu    | c8          | Use up to 8 CPUs/cores ...                                                                                                                                                 |
+| cpu    | c16         | Use up to 16 CPUs/cores ...                                                                                                                                                |
+| memory   | r8          | Use up to 8Gb RAM per computer/node.                                                                                                                                       |
+| memory   | r16         | Use up to 16Gb RAM                                                                                                                                                         |
+| memory   | r32         | Use up to 32Gb RAM                                                                                                                                                         |
+| memory   | r64         | Use up to 64Gb RAM                                                                                                                                                         |
+| time     | t1          | Limits process time to 1hr, 5hr, and 12hr for short, medium and long tasks.                                                                                                |
+| time     | t2          | Limits process time to 2hr, 10hr, and 24hr for short, medium and long tasks.                                                                                               |
+| time     | t3          | Limits process time to 3hr, 15hr, and 24hr for short, medium and long tasks.                                                                                               |
+| time     | t4          | Limits process time to 4hr, 20hr, and 48hr for short, medium and long tasks.                                                                                               |
+| compute  | pawsey_zeus | A combined profile to use the Pawsey supercomputing centre's Zeus cluster. This sets cpu, memory, and time parameters appropriate for using this cluster. |
+
+
+You can mix and match these profiles, using the `-profile` parameter.
+By default, the pipeline will behave as if you ran the pipeline with `-profile c4,r8` (4 CPUs, and 8 Gb memory) which should be compatible with most modern laptop computers and smaller cloud instances.
+But you can increase the number of CPUs available e.g. to make up to 16 CPUs available with `-profile c16` which will have 16 cores available and 8 GB of memory. To make more memory available, specify one of the `r*` profiles e.g. `-profile c16,r32`.
+
+The time profiles (`t*`) are useful for limiting running times of tasks. By default the times are not limited, but these can be useful to use if you are running on a supercomputing cluster (specifying the times can get you through the queue faster) or on commercial cloud computing services (so you don't rack up an unexpected bill if something stalls somehow).
+
+So to use combine all of these things; to use docker containers, extra ram and CPUs etc you can provide the profile `-profile c16,r32,t2,docker`.
+
+
+#### Custom configuration
+
+If the preset profiles don't meet your needs you can provide a custom config file. Extended documentation can be found here: <https://www.nextflow.io/docs/latest/config.html>.
+
+I'll detail some pipeline specific configuration below but I suggest you start by copying the file <https://github.com/ccdmb/predector/tree/master/conf/template_single_node.config> and modify as necessary.
+
+Each nextflow task is labelled with the software name, cpu, ram, and time requirements for each task.
+In the config files, you can select these tasks by label.
+
+
+| kind     | label          | description                                                                                                          |
+|----------|----------------|----------------------------------------------------------------------------------------------------------------------|
+| cpu      | `cpu_low`        | Used for single threaded tasks. Generally doesn't need to be touched.                                                |
+| cpu      | `cpu_medium`     | Used for parallelised tasks that are IO bound. E.G. signalp 3 & 4, deeploc etc.                                      |
+| cpu      | `cpu_high`       | Used for parallelised tasks that use lots of CPUs efficiently. Usually this should be all available CPUs.            |
+| memory   | `ram_low`        | Used for processes with low RAM requirements, e.g. downloads.                                                        |
+| memory   | `ram_medium`     | Used for tasks with moderate RAM requirements, and many of the parallelised tasks (e.g. with `cpu_medium`).          |
+| memory   | `ram_high`       | Used for tasks with high RAM requirements. Usually this should be all available RAM.                                 |
+| time     | `time_short`     | Used with tasks that should be super quick like `sed` or splitting files etc (1 or 2 hours at the very most).        |
+| time     | `time_medium`    | Used for more expensive tasks, most parallelised tasks should be able to complete within this time (e.g 5-10 hours). |
+| time     | `time_long`      | Used for potentially long running tasks or tasks with times that depends on external factors e.g. downloads.         |
+| software | `download`       | Software environment for downloading things. (i.e. contains wget)                                                    |
+| software | `posix`          | " for using general posix/GNU tools                                                                                  |
+| software | `predectorutils` | " Tasks that use the predector-utils scripts.                                                                        |
+| software | `signalp3`       |                                                                                                                      |
+| software | `signalp4`       |                                                                                                                      |
+| software | `signalp5`       |                                                                                                                      |
+| software | `deepsig`        |                                                                                                                      |
+| software | `phobius`        |                                                                                                                      |
+| software | `tmhmm`          |                                                                                                                      |
+| software | `deeploc`        |                                                                                                                      |
+| software | `apoplastp`      |                                                                                                                      |
+| software | `localizer`      |                                                                                                                      |
+| software | `effectorp1`     |                                                                                                                      |
+| software | `effectorp2`     |                                                                                                                      |
+| software | `emboss`         |                                                                                                                      |
+| software | `hmmer3`         |                                                                                                                      |
+| software | `pfamscan`       |                                                                                                                      |
+| software | `mmseqs`         |                                                                                                                      |
+
 
 
 ### Running different pipeline versions.
@@ -427,16 +533,6 @@ You can also pull new changes without running the pipeline using `nextflow pull 
 
 Note that the software environments (conda, docker, singularity) often will not be entirely compatible between versions. You should probably rebuild the container or conda environment from scratch when changing versions.
 I suggest keeping copies of the proprietary dependencies handy in a folder or archive, and just building and removing the container/environment as you need it.
-
-
-### Configuration
-
-You can provide your own nextflow config files to the `-config` parameter <https://www.nextflow.io/docs/latest/config.html>.
-This enables you to tune the number of CPUs used per task etc to your own computing system.
-
-We'll try to add some details on how to do this soon.
-For now I suggest you copy one of the files in <https://github.com/ccdmb/predector/tree/master/conf>, and modify as needed.
-
 
 
 ### Providing pre-downloaded Pfam and dbCAN datasets.
@@ -591,6 +687,27 @@ Note that all DeepLoc values other than "membrane" are from the same classifier,
 ## FAQ
 
 We'll update these as we find new issues and get feedback.
+Please raise an issue on GitHub or email us if you have an issue not covered here.
+
+### What do predector "effector scores" actually mean?
+
+It's best to think of the learning to rank scores (and the manually designed ranking scores) as arbitrary numbers that attempt to make effectors appear near the top of a sorted list.
+The scores will not be consistent between different versions of the model, so please be careful if you're trying to compare scores.
+Similarly, like with EffectorP the scores should not be treated as a 'likelihood'.
+Although the you can generally say that proteins with higher scores will be more like known effectors, the difference in "effector-ness" between 0 and 1 is not necessarily the same as it is between 1 and 2 (and so on).
+
+In the upcoming paper for version 1 we present some comparisons with EffectorP classification using a score threshold of 0, but this is not how we suggest you use these scores and the threshold may not be applicable in the future if we change how the model is trained.
+In general, it's best to look at some additional evidence (e.g. homologues or presence-absence) and manually evaluate candidates in descending order of score (i.e. using predector as a decision support system) until you have enough to work with.
+
+In the first version of the model, the predictions between 0 and 1 can contain some odd effector predictions (e.g. NRPS genes).
+This is because the model has tried to accomodate some unusual effectors, but the decision tree rules (with discontinuous boundaries) can let some things through that obviously aren't effectors.
+If you delve into the proteins with lower scores we recommended that you manually evaluate the protein properties in the ranking sheet yourself to select candidates.
+
+With predector we really wanted to encourage you to look at your data.
+Ranking separates the bulk of good proteins from bad ones, so a it's easier to decide when to stop manually evaluating candidates and settle on a list.
+Think of it like searching for papers on the web.
+The first page usually contains something relevant to what you're interested in, but sometimes there are some gems in the 2nd and 3rd pages.
+
 
 ### How should I cite predector?
 
