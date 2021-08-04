@@ -13,20 +13,21 @@
   - [Building the Docker container the long way](#building-the-docker-container-the-long-way)
   - [Building the Singularity container the long way](#building-the-singularity-container-the-long-way)
 - [Copying environments to places where you don't have root user permission](#copying-environments-to-places-where-you-dont-have-root-user-permission)
-- [Common install issues](#common-install-issues)
-  - [Running with docker `Unable to find image 'predector/predector:1.0.0' locally`](#running-with-docker-unable-to-find-image-predectorpredector100-locally)
-  - [Running with singularity `ERROR : Failed to set loop flags on loop device: Resource temporarily unavailable`](#running-with-singularity-error--failed-to-set-loop-flags-on-loop-device-resource-temporarily-unavailable)
 - [Running the pipeline](#running-the-pipeline)
   - [Command line parameters](#command-line-parameters)
   - [Profiles and configuration](#profiles-and-configuration)
     - [Profiles](#profiles)
     - [Custom configuration](#custom-configuration)
   - [Running different pipeline versions](#running-different-pipeline-versions)
-  - [Providing pre-downloaded Pfam and dbCAN datasets](#providing-pre-downloaded-pfam-and-dbcan-datasets)
+  - [Providing pre-downloaded Pfam, PHI-base, and dbCAN datasets](#providing-pre-downloaded-pfam-phi-base-and-dbcan-datasets)
 - [Pipeline output](#pipeline-output)
   - [`*-ranked.tsv`](#-rankedtsv)
   - [`*.gff3`](#gff3)
   - [Individual results tables](#individual-results-tables)
+- [Common issues](#common-issues)
+  - [`` Cannot find revision `X.X.X` -- Make sure that it exists in the remote repository `https://github.com/ccdmb/predector` ``](#-cannot-find-revision-xxx----make-sure-that-it-exists-in-the-remote-repository-httpsgithubcomccdmbpredector-)
+  - [Running with docker `Unable to find image 'predector/predector:1.1.0-alpha' locally`](#running-with-docker-unable-to-find-image-predectorpredector110-alpha-locally)
+  - [Running with singularity `ERROR : Failed to set loop flags on loop device: Resource temporarily unavailable`](#running-with-singularity-error--failed-to-set-loop-flags-on-loop-device-resource-temporarily-unavailable)
 - [FAQ](#faq)
   - [What do predector "effector scores" actually mean?](#what-do-predector-effector-scores-actually-mean)
   - [How should I cite predector?](#how-should-i-cite-predector)
@@ -34,7 +35,7 @@
 Predector is a pipeline to run numerous secretome and fungal effector prediction tools, and to combine them in usable
 and informative ways.
 
-The pipeline currently includes: SignalP (3, 4, 5), TargetP (v2), DeepLoc, TMHMM, Phobius, DeepSig, CAZyme finding (with dbCAN), Pfamscan, searches against PHI-base, Pepstats, ApoplastP, LOCALIZER and EffectorP 1 and 2.
+The pipeline currently includes: SignalP (3, 4, 5, 6), TargetP (v2), DeepLoc, TMHMM, Phobius, DeepSig, CAZyme finding (with dbCAN), Pfamscan, searches against PHI-base, Pepstats, ApoplastP, LOCALIZER and EffectorP 1, 2, and 3.
 These results are summarised as a table that includes most information that would typically be used for secretome analysis.
 Effector candidates are ranked using a [learning-to-rank](https://en.wikipedia.org/wiki/Learning_to_rank) machine learning method, which balances the tradeoff between secretion prediction and effector property prediction, with higher-sensitivity, comparable specificity, and better ordering than naive combinations of these features.
 We recommend that users incorporate these ranked effector scores with experimental evidence or homology matches to prioritise other more expensive efforts (e.g. cloning or structural modelling).
@@ -73,6 +74,7 @@ Where you have a choice between versions for different operating systems, you sh
 - [SignalP](https://services.healthtech.dtu.dk/services/SignalP-3.0/9-Downloads.php#) version 3.0
 - [SignalP](https://services.healthtech.dtu.dk/services/SignalP-4.1/9-Downloads.php#) version 4.1g
 - [SignalP](https://services.healthtech.dtu.dk/services/SignalP-5.0/9-Downloads.php#) version 5.0b
+- [SignalP](https://services.healthtech.dtu.dk/services/SignalP-6.0/9-Downloads.php#) version 6 "fast"
 - [TargetP](https://services.healthtech.dtu.dk/services/TargetP-2.0/9-Downloads.php#) version 2.0
 - [DeepLoc](https://services.healthtech.dtu.dk/services/DeepLoc-1.0/9-Downloads.php#) version 1.0
 - [TMHMM](https://services.healthtech.dtu.dk/services/TMHMM-2.0/9-Downloads.php#) version 2.0c
@@ -94,18 +96,19 @@ For singularity and docker container building you may be prompted for your root 
 ```bash
 ENVIRONMENT=docker
 
-curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.0.0/install.sh" \
+curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.1.0-alpha/install.sh" \
 | bash -s "${ENVIRONMENT}" \
     -3 signalp-3.0.Linux.tar.Z \
     -4 signalp-4.1g.Linux.tar.gz \
     -5 signalp-5.0b.Linux.tar.gz \
+    -6 signalp-6.0.fast.tar.gz \
     -t targetp-2.0.Linux.tar.gz \
     -d deeploc-1.0.All.tar.gz \
     -m tmhmm-2.0c.Linux.tar.gz \
     -p phobius101_linux.tar.gz
 ```
 
-This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:1.0.0`) or singularity (file `./predector.sif`) containers.
+This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:1.1.0-alpha`) or singularity (file `./predector.sif`) containers.
 
 **Take note of the message given upon completion**, which will tell you how to use the container or environment with predector.
 
@@ -137,25 +140,25 @@ Use one of the commands below using information given upon completion of depende
 Using conda:
 
 ```bash
-nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 1.0.0 ccdmb/predector
+nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 1.1.0-alpha ccdmb/predector
 ```
 
 Using docker:
 
 ```bash
-nextflow run -profile test,docker -resume -r 1.0.0 ccdmb/predector
+nextflow run -profile test,docker -resume -r 1.1.0-alpha ccdmb/predector
 
 # if your docker configuration requires sudo use this profile instead
-nextflow run -profile test,docker_sudo -resume -r 1.0.0 ccdmb/predector
+nextflow run -profile test,docker_sudo -resume -r 1.1.0-alpha ccdmb/predector
 ```
 
 Using singularity:
 
 ```bash
-nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 1.0.0 ccdmb/predector
+nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 1.1.0-alpha ccdmb/predector
 
 # or if you've build the container using docker and it's in your local docker registry.
-nextflow run -profile test,singularity -resume -r 1.0.0 ccdmb/predector
+nextflow run -profile test,singularity -resume -r 1.1.0-alpha ccdmb/predector
 ```
 
 ## Extended dependency install guide
@@ -178,7 +181,7 @@ First we create the conda environment, which includes the non-proprietary depend
 
 ```bash
 # Download the environment config file.
-curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/1.0.0/environment.yml
+curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/1.1.0-alpha/environment.yml
 
 # Create the environment
 conda env create -f environment.yml
@@ -193,6 +196,7 @@ Modify the source tar archive filenames in the commands if necessary.
 signalp3-register signalp-3.0.Linux.tar.Z \
 && signalp4-register signalp-4.1g.Linux.tar.gz \
 && signalp5-register signalp-5.0b.Linux.tar.gz \
+&& signalp6-register signalp-6.0.fast.tar.gz \
 && targetp2-register targetp-2.0.Linux.tar.gz \
 && deeploc-register deeploc-1.0.All.tar.gz \
 && phobius-register phobius101_linux.tar.gz \
@@ -211,21 +215,22 @@ Modify the source `.tar` archive filenames in the command if necessary.
 Depending on how you installed docker you may need to use `sudo docker` in place of `docker`.
 
 ```bash
-curl -s https://raw.githubusercontent.com/ccdmb/predector/1.0.0/Dockerfile \
+curl -s https://raw.githubusercontent.com/ccdmb/predector/1.1.0-alpha/Dockerfile \
 | docker build \
   --build-arg SIGNALP3=signalp-3.0.Linux.tar.Z \
   --build-arg SIGNALP4=signalp-4.1g.Linux.tar.gz \
   --build-arg SIGNALP5=signalp-5.0b.Linux.tar.gz \
+  --build-arg SIGNALP6=signalp-6.0.fast.tar.gz \
   --build-arg TARGETP2=targetp-2.0.Linux.tar.gz \
   --build-arg PHOBIUS=phobius101_linux.tar.gz \
   --build-arg TMHMM=tmhmm-2.0c.Linux.tar.gz \
   --build-arg DEEPLOC=deeploc-1.0.All.tar.gz \
-  -t predector/predector:1.0.0 \
+  -t predector/predector:1.1.0-alpha \
   -f - \
   .
 ```
 
-Your container should now be available as `predector/predector:1.0.0` in your docker registry `docker images`.
+Your container should now be available as `predector/predector:1.1.0-alpha` in your docker registry `docker images`.
 
 
 ### Building the Singularity container the long way
@@ -244,13 +249,14 @@ Modify the source tar archive filenames if necessary.
 export SIGNALP3=signalp-3.0.Linux.tar.Z
 export SIGNALP4=signalp-4.1g.Linux.tar.gz
 export SIGNALP5=signalp-5.0b.Linux.tar.gz
+export SIGNALP6=signalp-6.0.fast.tar.gz
 export TARGETP2=targetp-2.0.Linux.tar.gz
 export PHOBIUS=phobius101_linux.tar.gz
 export TMHMM=tmhmm-2.0c.Linux.tar.gz
 export DEEPLOC=deeploc-1.0.All.tar.gz
 
 # Download the .def file
-curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/1.0.0/singularity.def
+curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/1.1.0-alpha/singularity.def
 
 # Build the .sif singularity image.
 # Note that `sudo -E` is important, it tells sudo to keep the environment variables
@@ -264,7 +270,7 @@ If you've already built the container using docker, you can convert them to sing
 You don't need to use `sudo` even if your docker installation usually requires it.
 
 ```bash
-singularity build predector.sif docker-daemon://predector/predector:1.0.0
+singularity build predector.sif docker-daemon://predector/predector:1.1.0-alpha
 ```
 
 
@@ -294,7 +300,7 @@ Docker containers can be saved as a tarball and copied wherever you like.
 
 ```bash
 # You could pipe this through gzip if you wanted.
-docker save predector/predector:1.0.0 > predector.tar
+docker save predector/predector:1.1.0-alpha > predector.tar
 ```
 
 And the on the other end
@@ -311,39 +317,11 @@ Just make sure that you install the environment on a shared filesystem (i.e. one
 There are also options for "packing" a conda environment into something that you can copy around (e.g. [conda-pack](https://conda.github.io/conda-pack/)), though we haven't tried this yet.
 
 
-
 Hopefully, one of these options will work for you.
-
-
-## Common install issues
-
-### Running with docker `Unable to find image 'predector/predector:1.0.0' locally`
-
-This usually means that you haven't built the docker image locally.
-Remember that we cannot distribute some of the dependencies, so you need to build the container image and move it to where you'll be running.
-
-Please check that you have the docker container in your local registry:
-
-```bash
-docker images
-```
-
-It's also possible that you built a different environment (e.g. conda or singularity).
-Check `conda info -e` or for any `.sif` files where your source archives are.
-
-Another possibility is that you are trying to run the pipeline using a container built for a different version of the pipeline.
-Please check that the version tag in `docker images` is the same as the pipeline that you're trying to run.
-Update the pipeline if necessary using `nextflow pull ccdmb/predector`.
-
-
-### Running with singularity `ERROR : Failed to set loop flags on loop device: Resource temporarily unavailable`.
-
-This is caused by nextflow trying to launch lots of tasks with the same singularity image at the same time.
-Updating singularity to version >= 3.5 _should_ resolve the issue.
 
 ## Running the pipeline
 
-To run predector you need your input proteomes as uncompressed fasta files, and a downloaded copy of the [PHI-base](http://www.phi-base.org/) fasta file.
+To run predector you just need your input proteomes as uncompressed fasta files.
 
 Assuming that you've installed the dependencies, and know which dependency system you're using (conda, docker, or singularity), you can run like so:
 
@@ -353,10 +331,9 @@ Conda:
 ```bash
 nextflow run \
   -resume \
-  -r 1.0.0 \
+  -r 1.1.0-alpha \
   -with-conda /path/to/conda/env \
   ccdmb/predector \
-  --phibase phibase-latest.fas \
   --proteome "my_proteomes/*.faa"
 ```
 
@@ -365,10 +342,9 @@ Docker:
 ```bash
 nextflow run \
   -resume \
-  -r 1.0.0 \
+  -r 1.1.0-alpha \
   -profile docker \
   ccdmb/predector \
-  --phibase phibase-latest.fas \
   --proteome "my_proteomes/*.faa"
 ```
 
@@ -377,12 +353,23 @@ Singularity:
 ```bash
 nextflow run \
   -resume \
-  -r 1.0.0 \
+  -r 1.1.0-alpha \
   -with-singularity ./path/to/singularity.sif \
   ccdmb/predector \
-  --phibase phibase-latest.fas \
   --proteome "my_proteomes/*.faa"
 ```
+
+
+Note that a peculiarity of nextflow is that any globbing patterns (e.g. `*`) need to be in quotes (single or double is fine), and you can't directly provide multiple filenames as you might expect.
+See below for some ways you can typically provide files to the `--proteome` parameter.
+
+| Use case | Correct | Incorrect |
+|----------|---------|-----------|
+| Single protein file | `--proteome my.fasta` | |
+| All fasta files in a folder | `--proteome "folder/*.fasta"` | `--proteome folder/*.fasta` |
+| Directly specify two files | `--proteome "{folder/file1.fasta,other/file2.fasta}"` (Ensure no spaces at the separating comma)| `--proteome "folder/file1.fasta other/file2.fasta"` |
+
+You can find more info on the Globbing operations that are supported by Nextflow in the [Java documentation](https://docs.oracle.com/javase/tutorial/essential/io/fileOps.html#glob).
 
 
 ### Command line parameters
@@ -399,8 +386,21 @@ Important parameters are:
 --proteome <path or glob>
   Path to the fasta formatted protein sequences.
   Multiple files can be specified using globbing patterns in quotes.
+
 --phibase <path>
   Path to the PHI-base fasta dataset.
+
+--pfam_hmm <path>
+  Path to already downloaded gzipped pfam HMM database
+  default: download the hmms
+
+--pfam_dat <path>
+  Path to already downloaded gzipped pfam DAT database
+  default: download the DAT file
+
+--dbcan <path>
+  Path to already downloaded gzipped dbCAN HMM database
+  default: download the hmms
 
 -profile <string>
   Specify a pre-set configuration profile to use.
@@ -509,6 +509,7 @@ In the config files, you can select these tasks by label.
 | software | `signalp3`       |                                                                                                                      |
 | software | `signalp4`       |                                                                                                                      |
 | software | `signalp5`       |                                                                                                                      |
+| software | `signalp6`       |                                                                                                                      |
 | software | `deepsig`        |                                                                                                                      |
 | software | `phobius`        |                                                                                                                      |
 | software | `tmhmm`          |                                                                                                                      |
@@ -517,6 +518,7 @@ In the config files, you can select these tasks by label.
 | software | `localizer`      |                                                                                                                      |
 | software | `effectorp1`     |                                                                                                                      |
 | software | `effectorp2`     |                                                                                                                      |
+| software | `effectorp3`     |                                                                                                                      |
 | software | `emboss`         |                                                                                                                      |
 | software | `hmmer3`         |                                                                                                                      |
 | software | `pfamscan`       |                                                                                                                      |
@@ -526,18 +528,34 @@ In the config files, you can select these tasks by label.
 
 ### Running different pipeline versions.
 
-We pin the version of the pipeline to run in all of our example commands with the `-r 1.0.0` parameter.
-These flags are optional, but recommended so that you know which version you ran. Different versions of the pipelines may output different scores, use different parameters look etc. It also re-enforces the link between the pipeline version and the docker container tags.
+We pin the version of the pipeline to run in all of our example commands with the `-r 1.1.0-alpha` parameter.
+These flags are optional, but recommended so that you know which version you ran.
+Different versions of the pipelines may output different scores, use different parameters, different output formats etc.
+It also re-enforces the link between the pipeline version and the docker container tags.
 
-If you have previously run predector and want to update it to use a new version, you can either provide a new version to the `-r` parameter, and add the `-latest` flag to tell nextflow to pull new changes from the github repository.
-Likewise, you can run old versions of the pipeline by simply changing `-r`.
-You can also pull new changes without running the pipeline using `nextflow pull ccdmb/predector`.
+If you specify the pipeline to run as `ccdmb/predector`, Nextflow will pull the git repository from GitHub and put it in a local cache.
+Unfortunately, if you change the version number provided to `-r` and that version is not in the local copy of the repository you will get an error (See [Common issues](#common-issues).
+If you have previously run predector and want to update it to use a new version, you can do one of the following:
 
-Note that the software environments (conda, docker, singularity) often will not be entirely compatible between versions. You should probably rebuild the container or conda environment from scratch when changing versions.
+1. Provide the new version to the `-r` parameter, and add the `-latest` flag to tell nextflow to pull new changes from the github repository.
+   Likewise, you can run old versions of the pipeline by simply changing `-r`.
+
+  ```
+  nextflow run -r 1.1.0-alpha -latest ccdmb/predector --proteomes "my_proteins.fasta"
+  ```
+
+2. You can ask nextflow to pull new changes without running the pipeline using `nextflow pull ccdmb/predector`.
+
+3. You can ask nextflow to delete the local copy of the repository entirely using `nextflow drop ccdmb/predector`. Nextflow will then pull a fresh copy the next time you run the pipeline.
+
+If you get an error about missing git tags when running either of the first two options, try the third option (`drop`). This might happen if we delete old development tags of the pipeline to clean up the pipeline.
+
+
+**Note that the software environments (conda, docker, singularity) often will not be entirely compatible between versions.** You should generally rebuild the container or conda environment from scratch when changing versions.
 I suggest keeping copies of the proprietary dependencies handy in a folder or archive, and just building and removing the container/environment as you need it.
 
 
-### Providing pre-downloaded Pfam and dbCAN datasets.
+### Providing pre-downloaded Pfam, PHI-base, and dbCAN datasets.
 
 Sometimes the Pfam or dbCAN servers can be a bit slow for downloads, and are occasionally unavailable which will cause the pipeline to fail.
 You may want to keep the downloaded databases to reuse them (or pre-download them).
@@ -549,9 +567,9 @@ cp -rL results/downloads ./downloads
 nextflow run \
   -profile test \
   -resume ccdmb/predector \
+  --phibase phi-base_current.fas \
   --pfam_hmm downloads/Pfam-A.hmm.gz \
   --pfam_dat downloads/Pfam-A.hmm.dat.gz \
-  --pfam_active_site downloads/active_site.dat.gz \
   --dbcan downloads/dbCAN.txt
 ```
 
@@ -591,57 +609,62 @@ There are a lot of columns, though generally you'll only be interested in a few 
 15. dbcan_matches -- A comma separated lst of all dbCAN matches.
 16. effectorp1 -- Float. The raw EffectorP v1 prediction pseudo-probability. Values above 0.5 are considered to be effector predictions.
 17. effectorp2 -- Float. The raw EffectorP v2 prediction pseudo-probability. Values above 0.5 are considered to be effector predictions. Values below 0.6 are annotated in the raw EffectorP output as "unlikely effectors".
-18. is_secreted -- Boolean \[0, 1\] indicating whether the protein had a signal peptide predicted by any method, and does not have >=2 transmembrane domains predicted by either TMHMM or Phobius.
-19. any_signal_peptide -- Boolean \[0, 1\] indicating whether any of the signal peptide prediction methods predict the protein to have a signal peptide.
-20. apoplastp -- Float. The raw ApoplastP "apoplast" localised prediction pseudo probability. Values above 0.5 are considered to be apoplastically localised.
-21. single_transmembrane -- Boolean \[0, 1\] indicating whether the protein is predicted to have 1 transmembrane domain by TMHMM or Phobius (and not >1 for either), and in the case of TMHMM the predicted number of TM AAs in the first 60 residues is less than 10.
-22. multiple_transmembrane -- Boolean \[0, 1\] indicating whether a protein is predicted to have more than 1 transmembrane domain by either Phobius or TMHMM.
-23. molecular_weight -- Float. The predicted molecular weight (Daltons) of the protein.
-24. residue_number -- Integer. The length of the protein or number of residues/AAs.
-25. charge -- Float. The overall predicted charge of the protein.
-26. isoelectric_point -- Float. The predicted isoelectric point of the protein.
-27. aa_c_number -- Integer. The number of Cysteine residues in the protein.
-28. aa_tiny_number -- Integer. The number of tiny residues (A, C, G, S, or T) in the protein.
-29. aa_small_number -- Integer. The number of small residues (A, B, C, D, G, N, P, S, T, or V) in the protein.
-30. aa_aliphatic_number -- Integer. The number of aliphatic residues (A, I, L, or V) in the protein.
-31. aa_aromatic_number -- Integer. The number of aromatic residues (F, H, W, or Y) in the protein.
-32. aa_nonpolar_number -- Integer. The number of non-polar residues (A, C, F, G, I, L, M, P, V, W, or Y) in the protein.
-33. aa_charged_number -- Integer. The number of charged residues (B, D, E, H, K, R, or Z) in the protein.
-34. aa_basic_number -- Integer. The number of basic residues (H, K, or R) in the protein.
-35. aa_acidic_number -- Integer. The number of acidic residues (B, D, E or Z) in the protein.
-36. fykin_gap -- Float. The number of FYKIN residues + 1 divided by the number of GAP residues + 1. [Testa et al. 2016](https://doi.org/10.1093/gbe/evw121) describe RIP affected regions as being enriched for FYKIN residues, and depleted in GAP residues.
-37. localizer_nuclear -- Boolean \[0, 1\] or None '.' indicating whether localiser predicted an internal nuclear localisation peptide. These predictions are run on mature peptides predicted by SignalP 5. Any entry with '.' indicates where the program was not run.
-38. localizer_chloro -- Boolean \[0, 1\] or None '.' indicating whether localiser predicted an internal chloroplast localisation peptide. These predictions are run on mature peptides predicted by SignalP 5. Any entry with '.' indicates where the program was not run.
-39. localizer_mito -- Boolean \[0, 1\] or None '.' indicating whether localiser predicted an internal mitochondrial localisation peptide. These predictions are run on mature peptides predicted by SignalP 5. Any entry with '.' indicates where the program was not run.
-40. signalp3_nn -- Boolean \[0, 1\] indicating whether the protein is predicted to have a signal peptide by the neural network model in SignalP 3.
-41. signalp3_hmm -- Boolean \[0, 1\] indicating whether the protein is predicted to have a signal peptide by the HMM model in SignalP 3.
-42. signalp4 -- Boolean \[0, 1\] indicating whether the protein is predicted to have a signal peptide by SignalP 4.
-43. signalp5 -- Boolean \[0, 1\] indicating whether the protein is predicted to have a signal peptide by SignalP 5.
-44. deepsig -- Boolean \[0, 1\] indicating whether the protein is predicted to have a signal peptide by DeepSig.
-45. phobius_sp -- Boolean \[0, 1\] indicating whether the protein is predicted to have a signal peptide by Phobius.
-46. phobius_tmcount -- Integer. The number of transmembrane domains predicted by Phobius.
-47. tmhmm_tmcount -- Integer. The number of transmembrane domains predicted by TMHMM.
-48. tmhmm_first_60 -- Float. The predicted number of transmembrane AAs in the first 60 residues of the protein by TMHMM.
-49. tmhmm_exp_aa -- Float. The predicted number of transmembrane AAs in the protein by TMHMM.
-50. tmhmm_first_tm_sp_coverage -- Float. The proportion of the first predicted TM domain that overlaps with the median predicted signal-peptide cut site. Where no signal peptide or no TM domains are predicted, this will always be 0.
-51. targetp_secreted -- Boolean \[0, 1\] indicating whether TargetP 2 predicts the protein to be secreted.
-52. targetp_secreted_prob -- Float. The TargetP pseudo-probability of secretion.
-53. targetp_mitochondrial_prob -- Float. The TargetP pseudo-probability of mitochondrial localisation.
-54. deeploc_membrane -- Float. DeepLoc pseudo-probability of membrane association.
-55. deeploc_nucleus -- Float. DeepLoc pseudo-probability of nuclear localisation. Note that all DeepLoc values other than "membrane" are from the same classifier, so the sum of all of the pseudo-probabilities will be 1.
-56. deeploc_cytoplasm -- Float. DeepLoc pseudo-probability of cytoplasmic localisation.
-57. deeploc_extracellular -- Float. DeepLoc pseudo-probability of extracellular localisation.
-58. deeploc_mitochondrion -- Float. DeepLoc pseudo-probability of mitochondrial localisation.
-59. deeploc_cell_membrane -- Float. DeepLoc pseudo-probability of cell membrane localisation.
-60. deeploc_endoplasmic_reticulum -- Float. DeepLoc pseudo-probability of ER localisation.
-61. deeploc_plastid -- Float. DeepLoc pseudo-probability of plastid localisation.
-62. deeploc_golgi -- Float. DeepLoc pseudo-probability of golgi apparatus localisation.
-63. deeploc_lysosome -- Float. DeepLoc pseudo-probability of lysosomal localisation.
-64. deeploc_peroxisome -- Float. DeepLoc pseudo-probability of peroxisomal localisation.
-65. signalp3_nn_d -- Float. The raw D-score for the SignalP 3 neural network.
-66. signalp3_hmm_s -- Float. The raw S-score for the SignalP 3 HMM predictor.
-67. signalp4_d -- Float. The raw D-score for SignalP 4. See discussion of choosing multiple thresholds in the [SignalP FAQs](https://services.healthtech.dtu.dk/service.php?SignalP-5.0).
-68. signalp5_prob -- Float. The SignalP 5 signal peptide pseudo-probability.
+18. effectorp3_cytoplasmic -- Float or None '.'. The EffectorP v3 prediction pseudo-probability for cytoplasmic effectors. EffectorP only reports probabilities for classifiers over 0.5. '.' indicates where the value is not reported by EffectorP v3.
+19. effectorp3_apoplastic -- Float or None '.'. As for `effectorp3_cytoplasmic` but for apoplastic effector probability.
+20. effectorp3_noneffector -- Float or None '.'. As for `effectorp3_cytoplasmic` but for non-effector probability.
+21. is_secreted -- Boolean \[0, 1\] indicating whether the protein had a signal peptide predicted by any method, and does not have >=2 transmembrane domains predicted by either TMHMM or Phobius.
+22. any_signal_peptide -- Boolean \[0, 1\] indicating whether any of the signal peptide prediction methods predict the protein to have a signal peptide.
+23. apoplastp -- Float. The raw ApoplastP "apoplast" localised prediction pseudo probability. Values above 0.5 are considered to be apoplastically localised.
+24. single_transmembrane -- Boolean \[0, 1\] indicating whether the protein is predicted to have 1 transmembrane domain by TMHMM or Phobius (and not >1 for either), and in the case of TMHMM the predicted number of TM AAs in the first 60 residues is less than 10.
+25. multiple_transmembrane -- Boolean \[0, 1\] indicating whether a protein is predicted to have more than 1 transmembrane domain by either Phobius or TMHMM.
+26. molecular_weight -- Float. The predicted molecular weight (Daltons) of the protein.
+27. residue_number -- Integer. The length of the protein or number of residues/AAs.
+28. charge -- Float. The overall predicted charge of the protein.
+29. isoelectric_point -- Float. The predicted isoelectric point of the protein.
+30. aa_c_number -- Integer. The number of Cysteine residues in the protein.
+31. aa_tiny_number -- Integer. The number of tiny residues (A, C, G, S, or T) in the protein.
+32. aa_small_number -- Integer. The number of small residues (A, B, C, D, G, N, P, S, T, or V) in the protein.
+33. aa_aliphatic_number -- Integer. The number of aliphatic residues (A, I, L, or V) in the protein.
+34. aa_aromatic_number -- Integer. The number of aromatic residues (F, H, W, or Y) in the protein.
+35. aa_nonpolar_number -- Integer. The number of non-polar residues (A, C, F, G, I, L, M, P, V, W, or Y) in the protein.
+36. aa_charged_number -- Integer. The number of charged residues (B, D, E, H, K, R, or Z) in the protein.
+37. aa_basic_number -- Integer. The number of basic residues (H, K, or R) in the protein.
+38. aa_acidic_number -- Integer. The number of acidic residues (B, D, E or Z) in the protein.
+39. fykin_gap -- Float. The number of FYKIN residues + 1 divided by the number of GAP residues + 1. [Testa et al. 2016](https://doi.org/10.1093/gbe/evw121) describe RIP affected regions as being enriched for FYKIN residues, and depleted in GAP residues.
+40. localizer_nuclear -- Boolean \[0, 1\] or None '.' indicating whether localiser predicted an internal nuclear localisation peptide. These predictions are run on mature peptides predicted by SignalP 5. Any entry with '.' indicates where the program was not run.
+41. localizer_chloro -- Boolean \[0, 1\] or None '.' indicating whether localiser predicted an internal chloroplast localisation peptide. These predictions are run on mature peptides predicted by SignalP 5. Any entry with '.' indicates where the program was not run.
+42. localizer_mito -- Boolean \[0, 1\] or None '.' indicating whether localiser predicted an internal mitochondrial localisation peptide. These predictions are run on mature peptides predicted by SignalP 5. Any entry with '.' indicates where the program was not run.
+43. signalp3_nn -- Boolean \[0, 1\] indicating whether the protein is predicted to have a signal peptide by the neural network model in SignalP 3.
+44. signalp3_hmm -- Boolean \[0, 1\] indicating whether the protein is predicted to have a signal peptide by the HMM model in SignalP 3.
+45. signalp4 -- Boolean \[0, 1\] indicating whether the protein is predicted to have a signal peptide by SignalP 4.
+46. signalp5 -- Boolean \[0, 1\] indicating whether the protein is predicted to have a signal peptide by SignalP 5.
+47. signalp6 -- Boolean \[0, 1\] indicating whether the protein is predicted to have a signal peptide by SignalP 6.
+48. deepsig -- Boolean \[0, 1\] indicating whether the protein is predicted to have a signal peptide by DeepSig.
+49. phobius_sp -- Boolean \[0, 1\] indicating whether the protein is predicted to have a signal peptide by Phobius.
+50. phobius_tmcount -- Integer. The number of transmembrane domains predicted by Phobius.
+51. tmhmm_tmcount -- Integer. The number of transmembrane domains predicted by TMHMM.
+52. tmhmm_first_60 -- Float. The predicted number of transmembrane AAs in the first 60 residues of the protein by TMHMM.
+53. tmhmm_exp_aa -- Float. The predicted number of transmembrane AAs in the protein by TMHMM.
+54. tmhmm_first_tm_sp_coverage -- Float. The proportion of the first predicted TM domain that overlaps with the median predicted signal-peptide cut site. Where no signal peptide or no TM domains are predicted, this will always be 0.
+55. targetp_secreted -- Boolean \[0, 1\] indicating whether TargetP 2 predicts the protein to be secreted.
+56. targetp_secreted_prob -- Float. The TargetP pseudo-probability of secretion.
+57. targetp_mitochondrial_prob -- Float. The TargetP pseudo-probability of mitochondrial localisation.
+58. deeploc_membrane -- Float. DeepLoc pseudo-probability of membrane association.
+59. deeploc_nucleus -- Float. DeepLoc pseudo-probability of nuclear localisation. Note that all DeepLoc values other than "membrane" are from the same classifier, so the sum of all of the pseudo-probabilities will be 1.
+60. deeploc_cytoplasm -- Float. DeepLoc pseudo-probability of cytoplasmic localisation.
+61. deeploc_extracellular -- Float. DeepLoc pseudo-probability of extracellular localisation.
+62. deeploc_mitochondrion -- Float. DeepLoc pseudo-probability of mitochondrial localisation.
+63. deeploc_cell_membrane -- Float. DeepLoc pseudo-probability of cell membrane localisation.
+64. deeploc_endoplasmic_reticulum -- Float. DeepLoc pseudo-probability of ER localisation.
+65. deeploc_plastid -- Float. DeepLoc pseudo-probability of plastid localisation.
+66. deeploc_golgi -- Float. DeepLoc pseudo-probability of golgi apparatus localisation.
+67. deeploc_lysosome -- Float. DeepLoc pseudo-probability of lysosomal localisation.
+68. deeploc_peroxisome -- Float. DeepLoc pseudo-probability of peroxisomal localisation.
+69. signalp3_nn_d -- Float. The raw D-score for the SignalP 3 neural network.
+70. signalp3_hmm_s -- Float. The raw S-score for the SignalP 3 HMM predictor.
+71. signalp4_d -- Float. The raw D-score for SignalP 4. See discussion of choosing multiple thresholds in the [SignalP FAQs](https://services.healthtech.dtu.dk/service.php?SignalP-5.0).
+72. signalp5_prob -- Float. The SignalP 5 signal peptide pseudo-probability.
+73. signalp6_prob -- Float. The SignalP 6 signal peptide pseudo-probability.
 
 
 ### `*.gff3`
@@ -668,6 +691,7 @@ We've done our best to retain all of the information in the original formats as 
 
 The original formats are described in:
 
+- https://services.healthtech.dtu.dk/service.php?SignalP-6.0
 - https://services.healthtech.dtu.dk/service.php?SignalP-5.0
 - https://services.healthtech.dtu.dk/service.php?SignalP-4.1
 - https://services.healthtech.dtu.dk/service.php?SignalP-3.0
@@ -685,6 +709,49 @@ The original formats are described in:
 
 DeepLoc doesn't have any output format documentation that I can find, but hopefully it's pretty self explanatory for you.
 Note that all DeepLoc values other than "membrane" are from the same classifier, so the sum of all of the pseudo-probabilities will be 1.
+
+## Common issues
+
+### `` Cannot find revision `X.X.X` -- Make sure that it exists in the remote repository `https://github.com/ccdmb/predector` ``
+
+All of our code examples specify the pipeline version number, which is to ensure that the correct dependencies are used and it's always clear what is actually being run.
+
+Unfortunately this can cause a few issues if you have previously run the pipeline using the same computer.
+You can read about this in more detail in the section "[Running different pipeline versions](#running-different-pipeline-versions)".
+
+Try the following steps to resolve the issue.
+
+1. Double check that the specified version number is actually a tagged version of the pipeline (https://github.com/ccdmb/predector/tags).
+2. Try re-running the pipeline with the `-latest` flag included. i.e. `nextflow run -r X.X.X -latest ccdmb/predector --proteome "proteomes/*"`.
+3. Try pulling the updates down from GitHub with nextflow directly with the following command: `nextflow pull ccdmb/predector`. Then try re-running the pipeline.
+4. Try asking nextflow to delete it's local copy of Predector from its cache with the following command: `nextflow drop ccdmb/predector`. Then try re-running the pipeline.
+
+If you're still having problems after this, please either email us or raise an issue on GitHub.
+
+### Running with docker `Unable to find image 'predector/predector:1.1.0-alpha' locally`
+
+This usually means that you haven't built the docker image locally.
+Remember that we cannot distribute some of the dependencies, so you need to build the container image and move it to where you'll be running.
+
+Please check that you have the docker container in your local registry:
+
+```bash
+docker images
+```
+
+It's also possible that you built a different environment (e.g. conda or singularity).
+Check `conda info -e` or for any `.sif` files where your source archives are.
+
+Another possibility is that you are trying to run the pipeline using a container built for a different version of the pipeline.
+Please check that the version tag in `docker images` is the same as the pipeline that you're trying to run.
+Update the pipeline if necessary using `nextflow pull ccdmb/predector`.
+
+
+### Running with singularity `ERROR : Failed to set loop flags on loop device: Resource temporarily unavailable`.
+
+This is caused by nextflow trying to launch lots of tasks with the same singularity image at the same time.
+Updating singularity to version >= 3.5 _should_ resolve the issue.
+
 
 ## FAQ
 
@@ -709,7 +776,6 @@ With predector we really wanted to encourage you to look at your data.
 Ranking separates the bulk of good proteins from bad ones, so a it's easier to decide when to stop manually evaluating candidates and settle on a list.
 Think of it like searching for papers on the web.
 The first page usually contains something relevant to what you're interested in, but sometimes there are some gems in the 2nd and 3rd pages.
-
 
 ### How should I cite predector?
 
