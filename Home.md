@@ -26,7 +26,7 @@
   - [Individual results tables](#individual-results-tables)
 - [Common issues](#common-issues)
   - [`` Cannot find revision `X.X.X` -- Make sure that it exists in the remote repository `https://github.com/ccdmb/predector` ``](#-cannot-find-revision-xxx----make-sure-that-it-exists-in-the-remote-repository-httpsgithubcomccdmbpredector-)
-  - [Running with docker `Unable to find image 'predector/predector:1.1.0-alpha' locally`](#running-with-docker-unable-to-find-image-predectorpredector110-alpha-locally)
+  - [Running with docker `Unable to find image 'predector/predector:1.1.0-beta.1' locally`](#running-with-docker-unable-to-find-image-predectorpredector110-beta1-locally)
   - [Running with singularity `ERROR : Failed to set loop flags on loop device: Resource temporarily unavailable`](#running-with-singularity-error--failed-to-set-loop-flags-on-loop-device-resource-temporarily-unavailable)
 - [FAQ](#faq)
   - [What do predector "effector scores" actually mean?](#what-do-predector-effector-scores-actually-mean)
@@ -96,7 +96,7 @@ For singularity and docker container building you may be prompted for your root 
 ```bash
 ENVIRONMENT=docker
 
-curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.1.0-alpha/install.sh" \
+curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.1.0-beta.1/install.sh" \
 | bash -s "${ENVIRONMENT}" \
     -3 signalp-3.0.Linux.tar.Z \
     -4 signalp-4.1g.Linux.tar.gz \
@@ -108,7 +108,7 @@ curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.1.0-alpha/install.s
     -p phobius101_linux.tar.gz
 ```
 
-This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:1.1.0-alpha`) or singularity (file `./predector.sif`) containers.
+This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:1.1.0-beta.1`) or singularity (file `./predector.sif`) containers.
 
 **Take note of the message given upon completion**, which will tell you how to use the container or environment with predector.
 
@@ -140,25 +140,25 @@ Use one of the commands below using information given upon completion of depende
 Using conda:
 
 ```bash
-nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 1.1.0-alpha ccdmb/predector
+nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 1.1.0-beta.1 ccdmb/predector
 ```
 
 Using docker:
 
 ```bash
-nextflow run -profile test,docker -resume -r 1.1.0-alpha ccdmb/predector
+nextflow run -profile test,docker -resume -r 1.1.0-beta.1 ccdmb/predector
 
 # if your docker configuration requires sudo use this profile instead
-nextflow run -profile test,docker_sudo -resume -r 1.1.0-alpha ccdmb/predector
+nextflow run -profile test,docker_sudo -resume -r 1.1.0-beta.1 ccdmb/predector
 ```
 
 Using singularity:
 
 ```bash
-nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 1.1.0-alpha ccdmb/predector
+nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 1.1.0-beta.1 ccdmb/predector
 
 # or if you've build the container using docker and it's in your local docker registry.
-nextflow run -profile test,singularity -resume -r 1.1.0-alpha ccdmb/predector
+nextflow run -profile test,singularity -resume -r 1.1.0-beta.1 ccdmb/predector
 ```
 
 ## Extended dependency install guide
@@ -181,7 +181,7 @@ First we create the conda environment, which includes the non-proprietary depend
 
 ```bash
 # Download the environment config file.
-curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/1.1.0-alpha/environment.yml
+curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/1.1.0-beta.1/environment.yml
 
 # Create the environment
 conda env create -f environment.yml
@@ -215,7 +215,7 @@ Modify the source `.tar` archive filenames in the command if necessary.
 Depending on how you installed docker you may need to use `sudo docker` in place of `docker`.
 
 ```bash
-curl -s https://raw.githubusercontent.com/ccdmb/predector/1.1.0-alpha/Dockerfile \
+curl -s https://raw.githubusercontent.com/ccdmb/predector/1.1.0-beta.1/Dockerfile \
 | docker build \
   --build-arg SIGNALP3=signalp-3.0.Linux.tar.Z \
   --build-arg SIGNALP4=signalp-4.1g.Linux.tar.gz \
@@ -225,12 +225,12 @@ curl -s https://raw.githubusercontent.com/ccdmb/predector/1.1.0-alpha/Dockerfile
   --build-arg PHOBIUS=phobius101_linux.tar.gz \
   --build-arg TMHMM=tmhmm-2.0c.Linux.tar.gz \
   --build-arg DEEPLOC=deeploc-1.0.All.tar.gz \
-  -t predector/predector:1.1.0-alpha \
+  -t predector/predector:1.1.0-beta.1 \
   -f - \
   .
 ```
 
-Your container should now be available as `predector/predector:1.1.0-alpha` in your docker registry `docker images`.
+Your container should now be available as `predector/predector:1.1.0-beta.1` in your docker registry `docker images`.
 
 
 ### Building the Singularity container the long way
@@ -256,7 +256,7 @@ export TMHMM=tmhmm-2.0c.Linux.tar.gz
 export DEEPLOC=deeploc-1.0.All.tar.gz
 
 # Download the .def file
-curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/1.1.0-alpha/singularity.def
+curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/1.1.0-beta.1/singularity.def
 
 # Build the .sif singularity image.
 # Note that `sudo -E` is important, it tells sudo to keep the environment variables
@@ -270,7 +270,7 @@ If you've already built the container using docker, you can convert them to sing
 You don't need to use `sudo` even if your docker installation usually requires it.
 
 ```bash
-singularity build predector.sif docker-daemon://predector/predector:1.1.0-alpha
+singularity build predector.sif docker-daemon://predector/predector:1.1.0-beta.1
 ```
 
 
@@ -300,7 +300,7 @@ Docker containers can be saved as a tarball and copied wherever you like.
 
 ```bash
 # You could pipe this through gzip if you wanted.
-docker save predector/predector:1.1.0-alpha > predector.tar
+docker save predector/predector:1.1.0-beta.1 > predector.tar
 ```
 
 And the on the other end
@@ -331,7 +331,7 @@ Conda:
 ```bash
 nextflow run \
   -resume \
-  -r 1.1.0-alpha \
+  -r 1.1.0-beta.1 \
   -with-conda /path/to/conda/env \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -342,7 +342,7 @@ Docker:
 ```bash
 nextflow run \
   -resume \
-  -r 1.1.0-alpha \
+  -r 1.1.0-beta.1 \
   -profile docker \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -353,7 +353,7 @@ Singularity:
 ```bash
 nextflow run \
   -resume \
-  -r 1.1.0-alpha \
+  -r 1.1.0-beta.1 \
   -with-singularity ./path/to/singularity.sif \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -528,7 +528,7 @@ In the config files, you can select these tasks by label.
 
 ### Running different pipeline versions.
 
-We pin the version of the pipeline to run in all of our example commands with the `-r 1.1.0-alpha` parameter.
+We pin the version of the pipeline to run in all of our example commands with the `-r 1.1.0-beta.1` parameter.
 These flags are optional, but recommended so that you know which version you ran.
 Different versions of the pipelines may output different scores, use different parameters, different output formats etc.
 It also re-enforces the link between the pipeline version and the docker container tags.
@@ -541,7 +541,7 @@ If you have previously run predector and want to update it to use a new version,
    Likewise, you can run old versions of the pipeline by simply changing `-r`.
 
   ```
-  nextflow run -r 1.1.0-alpha -latest ccdmb/predector --proteomes "my_proteins.fasta"
+  nextflow run -r 1.1.0-beta.1 -latest ccdmb/predector --proteomes "my_proteins.fasta"
   ```
 
 2. You can ask nextflow to pull new changes without running the pipeline using `nextflow pull ccdmb/predector`.
@@ -728,7 +728,7 @@ Try the following steps to resolve the issue.
 
 If you're still having problems after this, please either email us or raise an issue on GitHub.
 
-### Running with docker `Unable to find image 'predector/predector:1.1.0-alpha' locally`
+### Running with docker `Unable to find image 'predector/predector:1.1.0-beta.1' locally`
 
 This usually means that you haven't built the docker image locally.
 Remember that we cannot distribute some of the dependencies, so you need to build the container image and move it to where you'll be running.
@@ -779,11 +779,13 @@ The first page usually contains something relevant to what you're interested in,
 
 ### How should I cite predector?
 
-Predector isn't published yet though the manuscript is near submission.
-In the mean time, the url to the main GitHub repository will be fine <https://github.com/ccdmb/predector>.
+The Predector pipeline and ranking method is published in [scientific reports](https://doi.org/10.1038/s41598-021-99363-0):
+
+Darcy A. B. Jones, Lina Rozano, Johannes Debler, Ricardo L. Mancera, Paula Moolhuijzen, James K. Hane (2021). Predector: an automated and combinative method for the predictive ranking of candidate effector proteins of fungal plant-pathogens. _Scientific Reports_. 11, 19731, DOI: [10.1038/s41598-021-99363-0](https://doi.org/10.1038/s41598-021-99363-0)
 
 Please also cite the dependencies that we use whenever possible.
 I understand that citation limits can be an issue, but the continued maintenance development of tools relies on these citations.
+If you absolutely must prioritise, I'd suggest keeping EffectorP, ApoplastP, TargetP, TMHMM, and one of the SignalP papers, as these do most of the heavy lifting in the pipeline.
 There is a [BibTeX](http://www.bibtex.org/Format/) formatted [file with citations in the main github repository](https://github.com/ccdmb/predector/citations.bib), which can be imported into most citation managers.
 The dependency citations are also listed below.
 
@@ -794,6 +796,7 @@ The dependency citations are also listed below.
 - Dyrløv Bendtsen, J., Nielsen, H., von Heijne, G., & Brunak, S. (2004). Improved Prediction of Signal Peptides: SignalP 3.0. Journal of Molecular Biology, 340(4), 783–795. https://doi.org/10.1016/j.jmb.2004.05.028
 - Eddy, S. R. (2011). Accelerated Profile HMM Searches. PLOS Computational Biology, 7(10), e1002195. https://doi.org/10.1371/journal.pcbi.1002195
 - Finn, R. D., Bateman, A., Clements, J., Coggill, P., Eberhardt, R. Y., Eddy, S. R., Heger, A., Hetherington, K., Holm, L., Mistry, J., Sonnhammer, E. L. L., Tate, J., & Punta, M. (2014). Pfam: The protein families database. Nucleic Acids Research, 42(Database issue), D222–D230. https://doi.org/10.1093/nar/gkt1223
+- Teufel, F., Armenteros, J. A. A., Johansen, A. R., Gíslason, M. H., Pihl, S. I., Tsirigos, K. D., Winther, O., Brunak, S., von Heijne, G., & Nielsen, H. (2021). SignalP 6.0 achieves signal peptide prediction across all types using protein language models. bioRxiv. https://doi.org/10.1101/2021.06.09.447770
 - Käll, L., Krogh, A., & Sonnhammer, E. L. L. (2004). A Combined Transmembrane Topology and Signal Peptide Prediction Method. Journal of Molecular Biology, 338(5), 1027–1036. https://doi.org/10.1016/j.jmb.2004.03.016
 - Krogh, A., Larsson, B., von Heijne, G., & Sonnhammer, E. L. (2001). Predicting transmembrane protein topology with a hidden Markov model: Application to complete genomes. Journal of Molecular Biology, 305(3), 567–580. https://doi.org/10.1006/jmbi.2000.4315
 - Petersen, T. N., Brunak, S., Heijne, G. von, & Nielsen, H. (2011). SignalP 4.0: Discriminating signal peptides from transmembrane regions. Nature Methods, 8(10), 785–786. https://doi.org/10.1038/nmeth.1701
@@ -803,6 +806,7 @@ The dependency citations are also listed below.
 - Sperschneider, J., Dodds, P. N., Gardiner, D. M., Singh, K. B., & Taylor, J. M. (2018). Improved prediction of fungal effector proteins from secretomes with EffectorP 2.0. Molecular Plant Pathology, 19(9), 2094–2110. https://doi.org/10.1111/mpp.12682
 - Sperschneider, J., Dodds, P. N., Singh, K. B., & Taylor, J. M. (2018). ApoplastP: Prediction of effectors and plant proteins in the apoplast using machine learning. New Phytologist, 217(4), 1764–1778. https://doi.org/10.1111/nph.14946
 - Sperschneider, J., Gardiner, D. M., Dodds, P. N., Tini, F., Covarelli, L., Singh, K. B., Manners, J. M., & Taylor, J. M. (2016). EffectorP: Predicting fungal effector proteins from secretomes using machine learning. New Phytologist, 210(2), 743–761. https://doi.org/10.1111/nph.13794
+- Sperschneider, J., & Dodds, P. N. (2021). EffectorP 3.0: prediction of apoplastic and cytoplasmic effectors in fungi and oomycetes. bioRxiv. https://doi.org/10.1101/2021.07.28.454080
 - Steinegger, M., & Söding, J. (2017). MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets. Nature Biotechnology, 35(11), 1026–1028. https://doi.org/10.1038/nbt.3988
 - Tange, O. (2020). GNU Parallel 20200522 ('Kraftwerk'). Zenodo. https://doi.org/10.5281/zenodo.3841377
 - Urban, M., Cuzick, A., Seager, J., Wood, V., Rutherford, K., Venkatesh, S. Y., De Silva, N., Martinez, M. C., Pedro, H., Yates, A. D., Hassani-Pak, K., & Hammond-Kosack, K. E. (2020). PHI-base: The pathogen–host interactions database. Nucleic Acids Research, 48(D1), D613–D620. https://doi.org/10.1093/nar/gkz904
