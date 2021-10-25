@@ -28,8 +28,9 @@
   - [`` Cannot find revision `X.X.X` -- Make sure that it exists in the remote repository `https://github.com/ccdmb/predector` ``](#-cannot-find-revision-xxx----make-sure-that-it-exists-in-the-remote-repository-httpsgithubcomccdmbpredector-)
   - [Running with docker `Unable to find image 'predector/predector:1.1.0-beta.1' locally`](#running-with-docker-unable-to-find-image-predectorpredector110-beta1-locally)
   - [Running with singularity `ERROR : Failed to set loop flags on loop device: Resource temporarily unavailable`](#running-with-singularity-error--failed-to-set-loop-flags-on-loop-device-resource-temporarily-unavailable)
+  - [`Connecting to XXX... failed: Connection timed out.`](#connecting-to-xxx-failed-connection-timed-out)
 - [FAQ](#faq)
-  - [What do predector "effector scores" actually mean?](#what-do-predector-effector-scores-actually-mean)
+- [What do predector "effector scores" actually mean?](#what-do-predector-effector-scores-actually-mean)
   - [How should I cite predector?](#how-should-i-cite-predector)
 
 Predector is a pipeline to run numerous secretome and fungal effector prediction tools, and to combine them in usable
@@ -96,7 +97,7 @@ For singularity and docker container building you may be prompted for your root 
 ```bash
 ENVIRONMENT=docker
 
-curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.1.0/install.sh" \
+curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.1.1/install.sh" \
 | bash -s "${ENVIRONMENT}" \
     -3 signalp-3.0.Linux.tar.Z \
     -4 signalp-4.1g.Linux.tar.gz \
@@ -108,7 +109,7 @@ curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.1.0/install.sh" \
     -p phobius101_linux.tar.gz
 ```
 
-This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:1.1.0`) or singularity (file `./predector.sif`) containers.
+This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:1.1.1`) or singularity (file `./predector.sif`) containers.
 
 **Take note of the message given upon completion**, which will tell you how to use the container or environment with predector.
 
@@ -140,25 +141,25 @@ Use one of the commands below using information given upon completion of depende
 Using conda:
 
 ```bash
-nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 1.1.0 ccdmb/predector
+nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 1.1.1 ccdmb/predector
 ```
 
 Using docker:
 
 ```bash
-nextflow run -profile test,docker -resume -r 1.1.0 ccdmb/predector
+nextflow run -profile test,docker -resume -r 1.1.1 ccdmb/predector
 
 # if your docker configuration requires sudo use this profile instead
-nextflow run -profile test,docker_sudo -resume -r 1.1.0 ccdmb/predector
+nextflow run -profile test,docker_sudo -resume -r 1.1.1 ccdmb/predector
 ```
 
 Using singularity:
 
 ```bash
-nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 1.1.0 ccdmb/predector
+nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 1.1.1 ccdmb/predector
 
 # or if you've build the container using docker and it's in your local docker registry.
-nextflow run -profile test,singularity -resume -r 1.1.0 ccdmb/predector
+nextflow run -profile test,singularity -resume -r 1.1.1 ccdmb/predector
 ```
 
 ## Extended dependency install guide
@@ -181,7 +182,7 @@ First we create the conda environment, which includes the non-proprietary depend
 
 ```bash
 # Download the environment config file.
-curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/1.1.0/environment.yml
+curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/1.1.1/environment.yml
 
 # Create the environment
 conda env create -f environment.yml
@@ -215,7 +216,7 @@ Modify the source `.tar` archive filenames in the command if necessary.
 Depending on how you installed docker you may need to use `sudo docker` in place of `docker`.
 
 ```bash
-curl -s https://raw.githubusercontent.com/ccdmb/predector/1.1.0/Dockerfile \
+curl -s https://raw.githubusercontent.com/ccdmb/predector/1.1.1/Dockerfile \
 | docker build \
   --build-arg SIGNALP3=signalp-3.0.Linux.tar.Z \
   --build-arg SIGNALP4=signalp-4.1g.Linux.tar.gz \
@@ -225,12 +226,12 @@ curl -s https://raw.githubusercontent.com/ccdmb/predector/1.1.0/Dockerfile \
   --build-arg PHOBIUS=phobius101_linux.tar.gz \
   --build-arg TMHMM=tmhmm-2.0c.Linux.tar.gz \
   --build-arg DEEPLOC=deeploc-1.0.All.tar.gz \
-  -t predector/predector:1.1.0 \
+  -t predector/predector:1.1.1 \
   -f - \
   .
 ```
 
-Your container should now be available as `predector/predector:1.1.0` in your docker registry `docker images`.
+Your container should now be available as `predector/predector:1.1.1` in your docker registry `docker images`.
 
 
 ### Building the Singularity container the long way
@@ -256,7 +257,7 @@ export TMHMM=tmhmm-2.0c.Linux.tar.gz
 export DEEPLOC=deeploc-1.0.All.tar.gz
 
 # Download the .def file
-curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/1.1.0/singularity.def
+curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/1.1.1/singularity.def
 
 # Build the .sif singularity image.
 # Note that `sudo -E` is important, it tells sudo to keep the environment variables
@@ -270,7 +271,7 @@ If you've already built the container using docker, you can convert them to sing
 You don't need to use `sudo` even if your docker installation usually requires it.
 
 ```bash
-singularity build predector.sif docker-daemon://predector/predector:1.1.0
+singularity build predector.sif docker-daemon://predector/predector:1.1.1
 ```
 
 
@@ -300,7 +301,7 @@ Docker containers can be saved as a tarball and copied wherever you like.
 
 ```bash
 # You could pipe this through gzip if you wanted.
-docker save predector/predector:1.1.0 > predector.tar
+docker save predector/predector:1.1.1 > predector.tar
 ```
 
 And the on the other end
@@ -331,7 +332,7 @@ Conda:
 ```bash
 nextflow run \
   -resume \
-  -r 1.1.0 \
+  -r 1.1.1 \
   -with-conda /path/to/conda/env \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -342,7 +343,7 @@ Docker:
 ```bash
 nextflow run \
   -resume \
-  -r 1.1.0 \
+  -r 1.1.1 \
   -profile docker \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -353,7 +354,7 @@ Singularity:
 ```bash
 nextflow run \
   -resume \
-  -r 1.1.0 \
+  -r 1.1.1 \
   -with-singularity ./path/to/singularity.sif \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -528,7 +529,7 @@ In the config files, you can select these tasks by label.
 
 ### Running different pipeline versions.
 
-We pin the version of the pipeline to run in all of our example commands with the `-r 1.1.0` parameter.
+We pin the version of the pipeline to run in all of our example commands with the `-r 1.1.1` parameter.
 These flags are optional, but recommended so that you know which version you ran.
 Different versions of the pipelines may output different scores, use different parameters, different output formats etc.
 It also re-enforces the link between the pipeline version and the docker container tags.
@@ -541,7 +542,7 @@ If you have previously run predector and want to update it to use a new version,
    Likewise, you can run old versions of the pipeline by simply changing `-r`.
 
   ```
-  nextflow run -r 1.1.0 -latest ccdmb/predector --proteomes "my_proteins.fasta"
+  nextflow run -r 1.1.1 -latest ccdmb/predector --proteomes "my_proteins.fasta"
   ```
 
 2. You can ask nextflow to pull new changes without running the pipeline using `nextflow pull ccdmb/predector`.
@@ -753,12 +754,42 @@ This is caused by nextflow trying to launch lots of tasks with the same singular
 Updating singularity to version >= 3.5 _should_ resolve the issue.
 
 
+### `Connecting to XXX... failed: Connection timed out.`
+
+We automatically download Pfam, dbCAN, and PHI-base by default while running the pipeline.
+Sometimes these sources will be unavailable (e.g. for maintenance or they've just crashed),
+and sometimes the URLs to these data will change.
+
+It is possible for you to download these data separately, and provide the files to the pipeline as described [here](https://github.com/ccdmb/predector/wiki#providing-pre-downloaded-pfam-phi-base-and-dbcan-datasets).
+If you find yourself running the pipeline often it might be a good thing to keep a downloaded copy handy.
+
+In the case that the servers are down, unfortunately we can't do much. But if the URL appears to have changed, we would appreciate it if you could please let us know so that we can resolve the issue.
+
+You can also customise the download URL from the command line using the parameters:
+
+```
+--phibase_url <url>
+  URL to download the PHI-base fasta file if --phibase is not provided
+
+--pfam_hmm_url <url>
+  URL to download the pfam HMM database from if --pfam_hmm is not provided
+
+--pfam_dat_url <url>
+  URL to download the pfam DAT database from if --pfam_dat is not provided
+
+--dbcan_url <url>
+  URL to download the dbcan HMM database from if --dbcan is not provided
+```
+
+Probably best to put the URLs in quotes though, in case they have special characters that bash might misinterpret.
+
+
 ## FAQ
 
 We'll update these as we find new issues and get feedback.
 Please raise an issue on GitHub or email us if you have an issue not covered here.
 
-### What do predector "effector scores" actually mean?
+## What do predector "effector scores" actually mean?
 
 It's best to think of the learning to rank scores (and the manually designed ranking scores) as arbitrary numbers that attempt to make effectors appear near the top of a sorted list.
 The scores will not be consistent between different versions of the model, so please be careful if you're trying to compare scores.
