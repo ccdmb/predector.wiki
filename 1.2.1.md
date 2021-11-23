@@ -52,7 +52,7 @@ These results are summarised as a table that includes most information that woul
 Effector candidates are ranked using a [learning-to-rank](https://en.wikipedia.org/wiki/Learning_to_rank) machine learning method, which balances the tradeoff between secretion prediction and effector property prediction, with higher-sensitivity, comparable specificity, and better ordering than naive combinations of these features.
 We recommend that users incorporate these ranked effector scores with experimental evidence or homology matches to prioritise other more expensive efforts (e.g. cloning or structural modelling).
 
-We hope that predector can become a platform enabling multiple secretome analyses, with a special focus on eukaryotic (currently only Fungal) effector discovery.
+We hope that Predector can become a platform enabling multiple secretome analyses, with a special focus on eukaryotic (currently only Fungal) effector discovery.
 We also seek to establish data informed best practises for secretome analysis tasks, where previously there was only a loose consensus, and to make it easy to follow them.
 
 Predector is designed to be run on complete predicted proteomes, as you would get after gene prediction or from databases like uniprot.
@@ -526,7 +526,7 @@ Important parameters are:
   Provide a custom configuration file.
   If you want to customise things like how many CPUs different tasks
   can use, whether to use the SLURM scheduler etc, this is the way
-  to do it. See the predector or nextflow documentation for details
+  to do it. See the Predector or Nextflow documentation for details
   on how to write these.
 
 -with-conda <path>
@@ -556,7 +556,7 @@ Important parameters are:
   Predector runs a lot of steps so this view usually takes up more than the full screen.
   Additionally this default mode doesn't play well if you re-direct the output to a file (e.g. using nohup or on a slurm cluster).
   Nextflow is supposed to switch when in a non-interactive shell, but I find that it often doesn't.
-  If you would like to explicitly disable this nextflow single screen colourful output, please specify `-ansi-log=false`.
+  If you would like to explicitly disable this Nextflow single screen colourful output, please specify `-ansi-log=false`.
 ```
 
 *Note*. The difference in parameters starting with `-` and `--` are deliberate and shouldn't be mixed up.
@@ -577,7 +577,7 @@ The `feature` names match those in the [`*-ranked.tsv`](#-rankedtsv) file.
 The effector score includes all of the secretion scores. It is built on-top of it with additional effector-relevant features.
 
 Note that for some tools we subtract 0.5 and multiply by 2.
-This is done for some classifiers so that scores the value is between 1 and -1. So it can both penalise and increase scores.
+This is done for some classifiers so that the value is between 1 and -1. So it can both penalise and increase scores.
 
 I've added a special column in here "has_effector_match" which is not in the ranking table.
 It is composed of four other columns like this:
@@ -627,8 +627,8 @@ has_effector_match = has_phibase_effector_match
 | effector | `has_phibase_lethal_match` | -5 | `--lethal_homology_weight` |
 
 
-Note that all deeploc probability values except `deeploc_membrane` will sum to 1 because they result from
-a single multi-class classifier (see the common [Softmax function](https://en.wikipedia.org/wiki/Softmax_function) for details on how this happens). So the total penalty for deeploc "intracellular" localisation can
+Note that all DeepLoc probability values except `deeploc_membrane` will sum to 1 because they result from
+a single multi-class classifier (see the common [Softmax function](https://en.wikipedia.org/wiki/Softmax_function) for details on how this happens). So the total penalty for DeepLoc "intracellular" localisation can
 only ever be a maximum of `--deeploc_intracellular_weight` which requires that `deeploc_extracellular` is 0.
 And the increase from extracellular localisation can only ever be a maximum of `--deeploc_extracellular_weight`, which will happen if `deeploc_extracellular` is 1 (so all others must be 0).
 
@@ -639,18 +639,18 @@ that are positively predicted by multiple tools.
 
 ### Profiles and configuration
 
-Nextflow uses configuration files to specify how many cpus or RAM a task can use, or whether to use
+Nextflow uses configuration files to specify how many CPUs or RAM a task can use, or whether to use
 a SLURM scheduler on a supercomputing cluster etc.
 You can also use these config files to provide parameters.
 
 To select different configurations, you can either use one of the preset "profiles", or you can provide your own
-nextflow config files to the `-config` parameter <https://www.nextflow.io/docs/latest/config.html>.
+Nextflow config files to the `-config` parameter <https://www.nextflow.io/docs/latest/config.html>.
 This enables you to tune the number of CPUs used per task etc to your own computing system.
 
 
 #### Profiles
 
-We have several available profiles that configure where to find software, cpu, memory etc.
+We have several available profiles that configure where to find software, CPU, memory etc.
 
 | type     | profile     | description                                                                                                                                                                |
 |----------|-------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -683,7 +683,7 @@ This will allow the pipeline to make the best use of your available resources.
 
 The time profiles (`t*`) are useful for limiting running times of tasks. By default the times are not limited, but these can be useful to use if you are running on a supercomputing cluster (specifying the times can get you through the queue faster) or on commercial cloud computing services (so you don't rack up an unexpected bill if something stalls somehow).
 
-So to use combine all of these things; to use docker containers, extra ram and CPUs etc you can provide the profile `-profile c16,r32,t2,docker`.
+So to combine all of these things; to use docker containers, extra ram and CPUs etc you can provide the profile `-profile c16,r32,t2,docker`.
 
 
 #### Custom configuration
@@ -694,7 +694,7 @@ I'll detail some pipeline specific configuration below but I suggest you start b
 
 If you have questions about this, or want to suggest a configuration for us to officially distribute with the pipeline please file an [issue](https://github.com/ccdmb/predector/issues) or start a [discussion](https://github.com/ccdmb/predector/discussions).
 
-Each nextflow task is labelled with the software name, cpu, ram, and time requirements for each task.
+Each Nextflow task is labelled with the software name, CPU, RAM, and time requirements for each task.
 In the config files, you can select these tasks by label.
 
 
@@ -711,7 +711,7 @@ In the config files, you can select these tasks by label.
 | time     | `time_long`      | Used for potentially long running tasks or tasks with times that depends on external factors e.g. downloads.         |
 | software | `download`       | Software environment for downloading things. (i.e. contains wget)                                                    |
 | software | `posix`          | " for using general posix/GNU tools                                                                                  |
-| software | `predectorutils` | " Tasks that use the predector-utils scripts.                                                                        |
+| software | `predectorutils` | " Tasks that use the Predector-utils scripts.                                                                        |
 | software | `signalp3`       |                                                                                                                      |
 | software | `signalp4`       |                                                                                                                      |
 | software | `signalp5`       |                                                                                                                      |
@@ -741,18 +741,18 @@ It also re-enforces the link between the pipeline version and the docker contain
 
 If you specify the pipeline to run as `ccdmb/predector`, Nextflow will pull the git repository from GitHub and put it in a local cache.
 Unfortunately, if you change the version number provided to `-r` and that version is not in the local copy of the repository you will get an error (See [Common issues](#common-issues).
-If you have previously run predector and want to update it to use a new version, you can do one of the following:
+If you have previously run Predector and want to update it to use a new version, you can do one of the following:
 
-1. Provide the new version to the `-r` parameter, and add the `-latest` flag to tell nextflow to pull new changes from the github repository.
+1. Provide the new version to the `-r` parameter, and add the `-latest` flag to tell Nextflow to pull new changes from the GitHub repository.
    Likewise, you can run old versions of the pipeline by simply changing `-r`.
 
   ```
   nextflow run -r 1.2.1 -latest ccdmb/predector --proteomes "my_proteins.fasta"
   ```
 
-2. You can ask nextflow to pull new changes without running the pipeline using `nextflow pull ccdmb/predector`.
+2. You can ask Nextflow to pull new changes without running the pipeline using `nextflow pull ccdmb/predector`.
 
-3. You can ask nextflow to delete the local copy of the repository entirely using `nextflow drop ccdmb/predector`. Nextflow will then pull a fresh copy the next time you run the pipeline.
+3. You can ask Nextflow to delete the local copy of the repository entirely using `nextflow drop ccdmb/predector`. Nextflow will then pull a fresh copy the next time you run the pipeline.
 
 If you get an error about missing git tags when running either of the first two options, try the third option (`drop`). This might happen if we delete old development tags of the pipeline to clean up the pipeline.
 
@@ -791,12 +791,12 @@ You can also download the files from:
 
 ### Providing pre-computed results to skip already processed proteins
 
-Predector can now take results of previous predector runs to skip re-running individual analyses of identical proteins.
+Predector can now take results of previous Predector runs to skip re-running individual analyses of identical proteins.
 This is decided based on a checksum of the processed sequence, the version of the software, and the version of the database (when applicable).
 If all three match, we will skip that analysis for that protein.
 
 In the `deduplicated` folder is a file called `new_results.ldjson`.
-This contains all of the results from the current run of predector.
+This contains all of the results from the current run of Predector.
 Just hold on to this file, and provide it to the `--precomputed_ldjson` argument the next time you run the pipeline.
 You can concatenate multiple of these files together without issue (e.g. `cat dedup1.ldjson dedup2.ldjson > my_precomputed.ldjson`) to continue a set of precomputed results in the long term.
 
@@ -848,7 +848,7 @@ Will clean up what's in your working directory.
 
 ## Pipeline output
 
-Predector output several files for each input file that you provide, and some additional ones that can be useful for debugging results.
+Predector outputs several files for each input file that you provide, and some additional ones that can be useful for debugging results.
 
 Results will always be placed under the directory specified by the parameter `--outdir` (`./results` by default).
 
@@ -856,12 +856,12 @@ Downloaded databases (i.e. Pfam and dbCAN) are stored in the `downloads` subdire
 Predector internally removes duplicate sequences at the start to avoid redundant computation and reduplicates them at the end.
 The `deduplicated` folder contains the deduplicated sequences, results, and a mapping file of the old ids to new ones.
 
-Other directories will be named after the input filenames and each contain several tables.
+Other directories will be named after the input filenames and each contains several tables.
 An example set of these results is available in the [`test` directory on github](https://github.com/ccdmb/predector/tree/1.2.1-beta/test/test_set_results).
 
 ### `deduplicated/`
 
-The deduplicated folder contains deduplicated sequences and a tab-separated values file mapping the deduplicated sequence ids to their filenames and original ids is in the `deduplicated` subdirectory.
+The deduplicated folder contains deduplicated sequences and a tab-separated values file mapping the deduplicated sequence ids to their filenames and original ids in the `deduplicated` subdirectory.
 Deduplicated sequences may not be the same as the input sequences, as we do some "cleaning" before running the pipeline to avoid some common issues causing software crashes.
 Basically sequences are all uppercased, `*` characters are removed from the ends, `-` characters are removed, and any remaining `*JBZUO` characters are replaced with `X`.
 
@@ -883,7 +883,7 @@ This folder also contains two `.ldjson` files.
 ### `analysis_software_versions.tsv`
 
 This is a table containing the software and database (where relevant) versions
-of the analyses that predector has run.
+of the analyses that Predector has run.
 
 It has a simple 3 column structure. `analysis`, `software_version`, `database_version`.
 If the analysis doesn't use a database or we cannot determine which version of the database you're using
@@ -898,7 +898,7 @@ There are a lot of columns, though generally you'll only be interested in a few 
 | Column | Data type | Description | Notes |
 |:--------- |:-----------|:------------------------|:-----------|
 | `seqid` | String | The protein name in the fasta input you provided |
-| `effector_score` | Float | The predector machine learning effector score for this protein |
+| `effector_score` | Float | The Predector machine learning effector score for this protein |
 | `manual_effector_score` | Float | The manually created effector score, which is the sum of the products of several values in this spreadsheet | See [manual ranking scores](#manual-ranking-scores) for details |
 | `manual_secretion_score` | Float | The manually created secretion score, which is the sum of the products of several values in this spreadsheet |
 | `effector_matches` | String | A comma separated list of the significant matches to the curated set of fungal effector HMMs | If you are interested in knowing more about matches, see https://doi.org/10.6084/m9.figshare.16973665 under `effectordb.tsv` for details and links to papers describing functions. Matches are sorted by evalue, so the first hit is the best. |
@@ -953,12 +953,12 @@ There are a lot of columns, though generally you'll only be interested in a few 
 | `deepsig` | Boolean | Boolean [0, 1] indicating whether the protein is predicted to have a signal peptide by DeepSig |
 | `phobius_sp` | Boolean [0, 1] | Indicates whether the protein is predicted to have a signal peptide by Phobius |
 | `phobius_tmcount` | Integer | The number of transmembrane domains predicted by Phobius |
-| `phobius_tm_domains` | List | A comma separated list of transmembrane domain predictions from Phobius. Each will have the format `<start>-<end>` | Positions are start and end inclusive (like GFF3). We also add the prefix `tm:` to this column. This is to prevent excel from interpreting these entries as dates.  |
+| `phobius_tm_domains` | List | A comma separated list of transmembrane domain predictions from Phobius. Each will have the format `<start>-<end>` | Positions are start and end inclusive (like GFF3). We also add the prefix `tm:` to this column. This is to prevent Excel from interpreting these entries as dates.  |
 | `tmhmm_tmcount` | Integer | The number of transmembrane domains predicted by TMHMM |
 | `tmhmm_first_60` | Float | The predicted number of transmembrane AAs in the first 60 residues of the protein by TMHMM |
 | `tmhmm_exp_aa` | Float | The predicted number of transmembrane AAs in the protein by TMHMM |
 | `tmhmm_first_tm_sp_coverage` | Float | The proportion of the first predicted TM domain that overlaps with the median predicted signal-peptide cut site | Where no signal peptide or no TM domains are predicted, this will always be 0 |
-| `tmhmm_domains` | List | A comma separated list of transmembrane domains predicted by TMHMM. Each will have the format `<start>-<end>` | Positions are start and end inclusive (like GFF3). We also add the prefix `tm:` to this column. This is to prevent excel from interpreting these entries as dates. |
+| `tmhmm_domains` | List | A comma separated list of transmembrane domains predicted by TMHMM. Each will have the format `<start>-<end>` | Positions are start and end inclusive (like GFF3). We also add the prefix `tm:` to this column. This is to prevent Excel from interpreting these entries as dates. |
 | `targetp_secreted` | Boolean [0, 1] | Indicates whether TargetP 2 predicts the protein to be secreted |
 | `targetp_secreted_prob` | Float | The TargetP pseudo-probability of secretion |
 | `targetp_mitochondrial_prob` | Float | The TargetP pseudo-probability of mitochondrial localisation |
@@ -978,9 +978,9 @@ There are a lot of columns, though generally you'll only be interested in a few 
 | `signalp4_d` | Float | The raw D-score for SignalP 4 | See discussion of choosing multiple thresholds in the [SignalP FAQs](https://services.healthtech.dtu.dk/service.php?SignalP-4.1) |
 | `signalp5_prob` | Float | The SignalP 5 signal peptide pseudo-probability |
 | `signalp6_prob` | Float | The SignalP 6 signal peptide pseudo-probability |
-| `deepsig_signal_prob` | Float or None `.` | The deepsig signal peptide pseudo-probability. Note that deepsig only outputs the probability of the main prediction, so any proteins with a Transmembrane or Other prediction will be None (`.`) here. |
-| `deepsig_transmembrane_prob` | Float or None `.` | The deepsig transmembrane pseudo-probability. |
-| `deepsig_other_prob` | Float or None `.` | The deepsig "other" (i.e. not signal peptide or transmembrane) pseudo-probability.
+| `deepsig_signal_prob` | Float or None `.` | The DeepSig signal peptide pseudo-probability. Note that DeepSig only outputs the probability of the main prediction, so any proteins with a Transmembrane or Other prediction will be None (`.`) here. |
+| `deepsig_transmembrane_prob` | Float or None `.` | The DeepSig transmembrane pseudo-probability. |
+| `deepsig_other_prob` | Float or None `.` | The DeepSig "other" (i.e. not signal peptide or transmembrane) pseudo-probability.
 
 
 ### `*.gff3`
@@ -998,7 +998,7 @@ The columns are:
 | `score` | float | The score of the match if available. For MMSeqs2 and HMMER matches, this is the e-value. For SignalP 3-nn and 4 this will be the D-score, for SignalP 3-hmm this is the S-probability, and for SignalP5, DeepSig, TargetP and LOCALIZER mitochondrial or chloroplast predictions this will be the probability score. |
 | `strand` | `+`, `-`, or `.` | This will always be unstranded (`.`), since proteins don't have direction in the same way nucleotides do. |
 | `phase` | `0`, `1`, `2`, or `.` | This will always be `.` because it is only valid for CDS features. |
-| `attrubutes` | A semi-colon delimited list of `key=value` pairs | In here the remaining raw results and scores will be present. Of particular interest are the [`Gap` and `Target` attributes](https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md#the-gap-attribute), which define what database match an alignment found and the bounds in the matched sequence, and match/mismatch positions. Some punctuation characters will be escaped using [URL escape rules](https://en.wikipedia.org/wiki/Percent-encoding#Reserved_characters). For example, commas `,` will be escaped as `%2C`. |
+| `attributes` | A semi-colon delimited list of `key=value` pairs | In here the remaining raw results and scores will be present. Of particular interest are the [`Gap` and `Target` attributes](https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md#the-gap-attribute), which define what database match an alignment found and the bounds in the matched sequence, and match/mismatch positions. Some punctuation characters will be escaped using [URL escape rules](https://en.wikipedia.org/wiki/Percent-encoding#Reserved_characters). For example, commas `,` will be escaped as `%2C`. |
 
 
 ### Individual results tables
