@@ -108,16 +108,21 @@ Please follow the instructions at one of the following links to install:
 - https://docs.docker.com/engine/install/
 - https://sylabs.io/guides/
 
-
-NB. We cannot support conda environments on Mac or Windows.
-This is because some older software included in SignalP 3 and 4 is not compiled for these operating systems, and being closed source we cannot re-compile them.
-Even windows WSL2 does not seem to play well with SignalP 4.
-
-Please use a full Linux virtual machine (e.g. a cloud server or locally in [VirtualBox](https://www.virtualbox.org/)) or one of the containerised options.
+> We cannot support conda environments on Mac or Windows.
+> This is because some older software included in SignalP 3 and 4 is not compiled for these operating systems, and being closed source we cannot re-compile them.
+> Even windows WSL2 does not seem to play well with SignalP 4.
+>
+> Please use a full Linux virtual machine (e.g. a cloud server or locally in [VirtualBox](https://www.virtualbox.org/)) or one of the containerised options.
 
 If you are running conda, we can also build the environment using [Mamba](https://mamba.readthedocs.io/en/latest/).
 Functionally there is no difference between mamba and conda environments, but mamba is faster at building the environment.
 Just install mamba into your base `conda` environment (or install [mambaforge](https://github.com/conda-forge/miniforge#mambaforge) instead of miniconda) and select the `mamba` option later.
+
+> Please note. We **strongly** recommend the containerised environments (docker or singularity) if the option is available to you.
+> The vast majority of issues we've helped people with have been related to poor isolation from the host environment or broken conda dependencies (which we have little control over other than vigilance).
+> Containers sidestep both of these issues.
+> We're more than happy to support conda and help you with any issues, but if you want to avoid issues I suggest using docker or singularity.
+
 
 ### 2. Download the proprietary software dependencies
 
@@ -141,8 +146,9 @@ But please also let us know that the change has happened, so that we can update 
 I suggest storing these all in a folder and just copying the whole lot around.
 If you use Predector often, you'll likely re-build the environment fairly often.
 
-> * We've been having some teething problems with SignalP 6. Until this is resolved I've made installing and running it optional.
-> You don't absolutely have to install SignalP6, though I recommend you try to.
+> We've been having some teething problems with SignalP 6. Until this is resolved I've made installing and running it optional.
+> You don't have to install SignalP6, though I recommend you try to.
+
 
 ### 3. Build the conda environment or container
 
@@ -156,7 +162,7 @@ For singularity and docker container building you may be prompted for your root 
 ```bash
 ENVIRONMENT=docker
 
-curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.2.5/install.sh" \
+curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.2.6/install.sh" \
 | bash -s "${ENVIRONMENT}" \
     -3 signalp-3.0.Linux.tar.Z \
     -4 signalp-4.1g.Linux.tar.gz \
@@ -168,7 +174,7 @@ curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.2.5/install.sh" \
     -p phobius101_linux.tar.gz
 ```
 
-This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:1.2.5`) or singularity (file `./predector.sif`) containers.
+This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:1.2.6`) or singularity (file `./predector.sif`) containers.
 
 **Take note of the message given upon completion**, which will tell you how to use the container or environment with Predector.
 
@@ -179,7 +185,7 @@ You can also save the install script locally and run `install.sh --help` to find
 
 ```
 -n|--name         -- For conda, sets the environment name (default: 'predector').
-                     For docker, sets the image tag (default: 'predector/predector:1.2.5').
+                     For docker, sets the image tag (default: 'predector/predector:1.2.6').
                      For singularity, sets the output image filename (default: './predector.sif').
 -c|--conda-prefix -- If set, use this as the location to store the built conda
                      environment instead of setting a name and using the default
@@ -222,25 +228,25 @@ Use one of the commands below using information given upon completion of depende
 Using conda:
 
 ```bash
-nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 1.2.5 ccdmb/predector
+nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 1.2.6 ccdmb/predector
 ```
 
 Using docker:
 
 ```bash
-nextflow run -profile test,docker -resume -r 1.2.5 ccdmb/predector
+nextflow run -profile test,docker -resume -r 1.2.6 ccdmb/predector
 
 # if your docker configuration requires sudo use this profile instead
-nextflow run -profile test,docker_sudo -resume -r 1.2.5 ccdmb/predector
+nextflow run -profile test,docker_sudo -resume -r 1.2.6 ccdmb/predector
 ```
 
 Using singularity:
 
 ```bash
-nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 1.2.5 ccdmb/predector
+nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 1.2.6 ccdmb/predector
 
 # or if you've build the container using docker and it's in your local docker registry.
-nextflow run -profile test,singularity -resume -r 1.2.5 ccdmb/predector
+nextflow run -profile test,singularity -resume -r 1.2.6 ccdmb/predector
 ```
 
 ## Extended dependency install guide
@@ -263,7 +269,7 @@ First we create the conda environment, which includes the non-proprietary depend
 
 ```bash
 # Download the environment config file.
-curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/1.2.5/environment.yml
+curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/1.2.6/environment.yml
 
 # Create the environment
 conda env create -f environment.yml
@@ -297,7 +303,7 @@ Modify the source `.tar` archive filenames in the command if necessary.
 Depending on how you installed docker you may need to use `sudo docker` in place of `docker`.
 
 ```bash
-curl -s https://raw.githubusercontent.com/ccdmb/predector/1.2.5/Dockerfile \
+curl -s https://raw.githubusercontent.com/ccdmb/predector/1.2.6/Dockerfile \
 | docker build \
   --build-arg SIGNALP3=signalp-3.0.Linux.tar.Z \
   --build-arg SIGNALP4=signalp-4.1g.Linux.tar.gz \
@@ -307,12 +313,12 @@ curl -s https://raw.githubusercontent.com/ccdmb/predector/1.2.5/Dockerfile \
   --build-arg PHOBIUS=phobius101_linux.tar.gz \
   --build-arg TMHMM=tmhmm-2.0c.Linux.tar.gz \
   --build-arg DEEPLOC=deeploc-1.0.All.tar.gz \
-  -t predector/predector:1.2.5 \
+  -t predector/predector:1.2.6 \
   -f - \
   .
 ```
 
-Your container should now be available as `predector/predector:1.2.5` in your docker registry `docker images`.
+Your container should now be available as `predector/predector:1.2.6` in your docker registry `docker images`.
 
 
 ### Building the Singularity container the long way
@@ -338,7 +344,7 @@ export TMHMM=tmhmm-2.0c.Linux.tar.gz
 export DEEPLOC=deeploc-1.0.All.tar.gz
 
 # Download the .def file
-curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/1.2.5/singularity.def
+curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/1.2.6/singularity.def
 
 # Build the .sif singularity image.
 # Note that `sudo -E` is important, it tells sudo to keep the environment variables
@@ -352,7 +358,7 @@ If you've already built the container using docker, you can convert them to sing
 You don't need to use `sudo` even if your docker installation usually requires it.
 
 ```bash
-singularity build predector.sif docker-daemon://predector/predector:1.2.5
+singularity build predector.sif docker-daemon://predector/predector:1.2.6
 ```
 
 
@@ -382,7 +388,7 @@ Docker containers can be saved as a tarball and copied wherever you like.
 
 ```bash
 # You could pipe this through gzip if you wanted.
-docker save predector/predector:1.2.5 > predector.tar
+docker save predector/predector:1.2.6 > predector.tar
 ```
 
 And on the other end
@@ -413,7 +419,7 @@ Conda:
 ```bash
 nextflow run \
   -resume \
-  -r 1.2.5 \
+  -r 1.2.6 \
   -with-conda /path/to/conda/env \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -424,7 +430,7 @@ Docker:
 ```bash
 nextflow run \
   -resume \
-  -r 1.2.5 \
+  -r 1.2.6 \
   -profile docker \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -435,7 +441,7 @@ Singularity:
 ```bash
 nextflow run \
   -resume \
-  -r 1.2.5 \
+  -r 1.2.6 \
   -with-singularity ./path/to/singularity.sif \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -803,7 +809,7 @@ In the config files, you can select these tasks by label.
 
 ### Running different pipeline versions.
 
-We pin the version of the pipeline to run in all of our example commands with the `-r 1.2.5` parameter.
+We pin the version of the pipeline to run in all of our example commands with the `-r 1.2.6` parameter.
 These flags are optional, but recommended so that you know which version you ran.
 Different versions of the pipelines may output different scores, use different parameters, different output formats etc.
 It also re-enforces the link between the pipeline version and the docker container tags.
@@ -816,7 +822,7 @@ If you have previously run Predector and want to update it to use a new version,
    Likewise, you can run old versions of the pipeline by simply changing `-r`.
 
   ```
-  nextflow run -r 1.2.5 -latest ccdmb/predector --proteomes "my_proteins.fasta"
+  nextflow run -r 1.2.6 -latest ccdmb/predector --proteomes "my_proteins.fasta"
   ```
 
 2. You can ask Nextflow to pull new changes without running the pipeline using `nextflow pull ccdmb/predector`.
@@ -875,12 +881,12 @@ Here's a basic workflow using precomputed results.
 
 
 ```
-nextflow run -profile docker -resume -r 1.2.5 ccdmb/predector \
+nextflow run -profile docker -resume -r 1.2.6 ccdmb/predector \
   --proteome my_old_proteome.fasta
 
 cp -L results/deduplicated/new_results.ldjson ./precomputed.ldjson
 
-nextflow run -profile docker -resume -r 1.2.5 ccdmb/predector \
+nextflow run -profile docker -resume -r 1.2.6 ccdmb/predector \
   --proteome my_new_proteome.fasta --precomputed_ldjson ./precomputed.ldjson
 
 cat results/deduplicated/new_results.ldjson >> ./precomputed.ldjson
@@ -926,7 +932,7 @@ Predector internally removes duplicate sequences at the start to avoid redundant
 The `deduplicated` folder contains the deduplicated sequences, results, and a mapping file of the old ids to new ones.
 
 Other directories will be named after the input filenames and each contains several tables.
-An example set of these results is available in the [`test` directory on github](https://github.com/ccdmb/predector/tree/1.2.5/test/test_set_results).
+An example set of these results is available in the [`test` directory on github](https://github.com/ccdmb/predector/tree/1.2.6/test/test_set_results).
 
 ### `deduplicated/`
 
