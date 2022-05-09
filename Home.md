@@ -43,6 +43,7 @@
   - [Running/setting up conda environment: `loadable library and perl binaries are mismatched (got handshake key 0xdb80080, needed 0xde00080)`](#runningsetting-up-conda-environment-loadable-library-and-perl-binaries-are-mismatched-got-handshake-key-0xdb80080-needed-0xde00080)
   - [Error while running signalp 6 `ValueError: zero-size array to reduction operation maximum which has no identity`](#error-while-running-signalp-6-valueerror-zero-size-array-to-reduction-operation-maximum-which-has-no-identity)
   - [Error while running a process with `Command exit status: 137`](#error-while-running-a-process-with-command-exit-status-137)
+  - [Installing with Mamba, `Problem: nothing provides __glibc >=2.17,<3.0.a0 needed by...`](#https://github.com/ccdmb/predector/wiki/1.2.6#installing-with-mamba-problem-nothing-provides-__glibc-21730a0-needed-by)
 - [FAQ](#faq)
   - [What do Predector "effector scores" actually mean?](#what-do-predector-effector-scores-actually-mean)
   - [How should I cite Predector?](#how-should-i-cite-predector)
