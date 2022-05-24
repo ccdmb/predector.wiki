@@ -623,6 +623,13 @@ Important parameters are:
   Don't strip the proteome filename extension when creating the output filenames
   default: false
 
+--symlink
+  Create symlinks to the pipeline results files in the 'results' folder (instead of copying them there).
+  Note that this behaviour will save disk space, but the results must be copied (following the symlinks)
+  to a different location before cleaning the working directory with 'nextflow clean', see the 
+  'accessing-and-copying-the-results' section in the documentation for more details. 
+  default: false
+
 -ansi-log=<true|false>
   The default Nextflow feedback prints and deletes the screen so that it appears as an updating block of text.
   Predector runs a lot of steps so this view usually takes up more than the full screen.
