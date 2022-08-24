@@ -40,6 +40,10 @@
   - [Running with singularity `ERROR : Failed to set loop flags on loop device: Resource temporarily unavailable`](#running-with-singularity-error--failed-to-set-loop-flags-on-loop-device-resource-temporarily-unavailable)
   - [`Connecting to XXX... failed: Connection timed out.`](#connecting-to-xxx-failed-connection-timed-out)
   - [`ERROR ~ unable to resolve class XXX`](#error--unable-to-resolve-class-xxx)
+  - [Running/setting up conda environment: `loadable library and perl binaries are mismatched (got handshake key 0xdb80080, needed 0xde00080)`](#runningsetting-up-conda-environment-loadable-library-and-perl-binaries-are-mismatched-got-handshake-key-0xdb80080-needed-0xde00080)
+  - [Error while running signalp 6 `ValueError: zero-size array to reduction operation maximum which has no identity`](#error-while-running-signalp-6-valueerror-zero-size-array-to-reduction-operation-maximum-which-has-no-identity)
+  - [Error while running a process with `Command exit status: 137`](#error-while-running-a-process-with-command-exit-status-137)
+  - [Installing with Mamba, `Problem: nothing provides __glibc >=2.17,<3.0.a0 needed by...`](#https://github.com/ccdmb/predector/wiki/1.2.6#installing-with-mamba-problem-nothing-provides-__glibc-21730a0-needed-by)
 - [FAQ](#faq)
   - [What do Predector "effector scores" actually mean?](#what-do-predector-effector-scores-actually-mean)
   - [How should I cite Predector?](#how-should-i-cite-predector)
@@ -105,12 +109,20 @@ Please follow the instructions at one of the following links to install:
 - https://docs.docker.com/engine/install/
 - https://sylabs.io/guides/
 
+> We cannot support conda environments on Mac or Windows.
+> This is because some older software included in SignalP 3 and 4 is not compiled for these operating systems, and being closed source we cannot re-compile them.
+> Even windows WSL2 does not seem to play well with SignalP 4.
+>
+> Please use a full Linux virtual machine (e.g. a cloud server or locally in [VirtualBox](https://www.virtualbox.org/)) or one of the containerised options.
 
-NB. We cannot support conda environments on Mac or Windows.
-This is because some older software included in SignalP 3 and 4 is not compiled for these operating systems, and being closed source we cannot re-compile them.
-Even windows WSL2 does not seem to play well with SignalP 4.
+If you are running conda, we can also build the environment using [Mamba](https://mamba.readthedocs.io/en/latest/).
+Functionally there is no difference between mamba and conda environments, but mamba is faster at building the environment.
+Just install mamba into your base `conda` environment (or install [mambaforge](https://github.com/conda-forge/miniforge#mambaforge) instead of miniconda) and select the `mamba` option later.
 
-Please use a full Linux virtual machine (e.g. a cloud server or locally in [VirtualBox](https://www.virtualbox.org/)) or one of the containerised options.
+> Please note. We **strongly** recommend the containerised environments (docker or singularity) if the option is available to you.
+> The vast majority of issues we've helped people with have been related to poor isolation from the host environment or broken conda dependencies (which we have little control over other than vigilance).
+> Containers sidestep both of these issues.
+> We're more than happy to support conda and help you with any issues, but if you want to avoid issues I suggest using docker or singularity.
 
 
 ### 2. Download the proprietary software dependencies
@@ -122,7 +134,7 @@ Where you have a choice between versions for different operating systems, you sh
 - [SignalP](https://services.healthtech.dtu.dk/services/SignalP-3.0/9-Downloads.php#) version 3.0
 - [SignalP](https://services.healthtech.dtu.dk/services/SignalP-4.1/9-Downloads.php#) version 4.1g
 - [SignalP](https://services.healthtech.dtu.dk/services/SignalP-5.0/9-Downloads.php#) version 5.0b
-- [SignalP](https://services.healthtech.dtu.dk/services/SignalP-6.0/9-Downloads.php#) version 6.0c "fast"
+- [SignalP](https://services.healthtech.dtu.dk/services/SignalP-6.0/9-Downloads.php#) version 6.0g "fast" **\*currently optional**
 - [TargetP](https://services.healthtech.dtu.dk/services/TargetP-2.0/9-Downloads.php#) version 2.0
 - [DeepLoc](https://services.healthtech.dtu.dk/services/DeepLoc-1.0/9-Downloads.php#) version 1.0
 - [TMHMM](https://services.healthtech.dtu.dk/services/TMHMM-2.0/9-Downloads.php#) version 2.0c
@@ -135,11 +147,15 @@ But please also let us know that the change has happened, so that we can update 
 I suggest storing these all in a folder and just copying the whole lot around.
 If you use Predector often, you'll likely re-build the environment fairly often.
 
+> We've been having some teething problems with SignalP 6. Until this is resolved I've made installing and running it optional.
+> You don't have to install SignalP6, though I recommend you try to.
+
+
 ### 3. Build the conda environment or container
 
 We provide an install script that should install the dependencies for the majority of users.
 
-In the following command, substitute the assigned value of `ENVIRONMENT` for `conda`, `docker`, or `singularity` as suitable.
+In the following command, substitute the assigned value of `ENVIRONMENT` for `conda`, `mamba`, `docker`, or `singularity` as suitable.
 Make sure you're in the same directory as the proprietary source archives.
 If the names below don't match the filenames you have exactly, adjust the command accordingly.
 For singularity and docker container building you may be prompted for your root password (via `sudo`).
@@ -147,29 +163,30 @@ For singularity and docker container building you may be prompted for your root 
 ```bash
 ENVIRONMENT=docker
 
-curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.2.3/install.sh" \
+curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.2.6/install.sh" \
 | bash -s "${ENVIRONMENT}" \
     -3 signalp-3.0.Linux.tar.Z \
     -4 signalp-4.1g.Linux.tar.gz \
     -5 signalp-5.0b.Linux.tar.gz \
-    -6 signalp-6.0c.fast.tar.gz \
+    -6 signalp-6.0g.fast.tar.gz \
     -t targetp-2.0.Linux.tar.gz \
     -d deeploc-1.0.All.tar.gz \
     -m tmhmm-2.0c.Linux.tar.gz \
     -p phobius101_linux.tar.gz
 ```
 
-This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:1.2.3`) or singularity (file `./predector.sif`) containers.
+This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:1.2.6`) or singularity (file `./predector.sif`) containers.
 
 **Take note of the message given upon completion**, which will tell you how to use the container or environment with Predector.
 
+If you don't want to install SignalP 6 you can exclude the `-6 filename.tar.gz` argument.
 
 The install script has some minor options that allow you to customise how and where things are built.
 You can also save the install script locally and run `install.sh --help` to find more information.
 
 ```
 -n|--name         -- For conda, sets the environment name (default: 'predector').
-                     For docker, sets the image tag (default: 'predector/predector:1.2.3').
+                     For docker, sets the image tag (default: 'predector/predector:1.2.6').
                      For singularity, sets the output image filename (default: './predector.sif').
 -c|--conda-prefix -- If set, use this as the location to store the built conda
                      environment instead of setting a name and using the default
@@ -212,25 +229,25 @@ Use one of the commands below using information given upon completion of depende
 Using conda:
 
 ```bash
-nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 1.2.3 ccdmb/predector
+nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 1.2.6 ccdmb/predector
 ```
 
 Using docker:
 
 ```bash
-nextflow run -profile test,docker -resume -r 1.2.3 ccdmb/predector
+nextflow run -profile test,docker -resume -r 1.2.6 ccdmb/predector
 
 # if your docker configuration requires sudo use this profile instead
-nextflow run -profile test,docker_sudo -resume -r 1.2.3 ccdmb/predector
+nextflow run -profile test,docker_sudo -resume -r 1.2.6 ccdmb/predector
 ```
 
 Using singularity:
 
 ```bash
-nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 1.2.3 ccdmb/predector
+nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 1.2.6 ccdmb/predector
 
 # or if you've build the container using docker and it's in your local docker registry.
-nextflow run -profile test,singularity -resume -r 1.2.3 ccdmb/predector
+nextflow run -profile test,singularity -resume -r 1.2.6 ccdmb/predector
 ```
 
 ## Extended dependency install guide
@@ -253,7 +270,7 @@ First we create the conda environment, which includes the non-proprietary depend
 
 ```bash
 # Download the environment config file.
-curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/1.2.3/environment.yml
+curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/1.2.6/environment.yml
 
 # Create the environment
 conda env create -f environment.yml
@@ -268,7 +285,7 @@ Modify the source tar archive filenames in the commands if necessary.
 signalp3-register signalp-3.0.Linux.tar.Z \
 && signalp4-register signalp-4.1g.Linux.tar.gz \
 && signalp5-register signalp-5.0b.Linux.tar.gz \
-&& signalp6-register signalp-6.0c.fast.tar.gz \
+&& signalp6-register signalp-6.0g.fast.tar.gz \
 && targetp2-register targetp-2.0.Linux.tar.gz \
 && deeploc-register deeploc-1.0.All.tar.gz \
 && phobius-register phobius101_linux.tar.gz \
@@ -287,22 +304,22 @@ Modify the source `.tar` archive filenames in the command if necessary.
 Depending on how you installed docker you may need to use `sudo docker` in place of `docker`.
 
 ```bash
-curl -s https://raw.githubusercontent.com/ccdmb/predector/1.2.3/Dockerfile \
+curl -s https://raw.githubusercontent.com/ccdmb/predector/1.2.6/Dockerfile \
 | docker build \
   --build-arg SIGNALP3=signalp-3.0.Linux.tar.Z \
   --build-arg SIGNALP4=signalp-4.1g.Linux.tar.gz \
   --build-arg SIGNALP5=signalp-5.0b.Linux.tar.gz \
-  --build-arg SIGNALP6=signalp-6.0c.fast.tar.gz \
+  --build-arg SIGNALP6=signalp-6.0g.fast.tar.gz \
   --build-arg TARGETP2=targetp-2.0.Linux.tar.gz \
   --build-arg PHOBIUS=phobius101_linux.tar.gz \
   --build-arg TMHMM=tmhmm-2.0c.Linux.tar.gz \
   --build-arg DEEPLOC=deeploc-1.0.All.tar.gz \
-  -t predector/predector:1.2.3 \
+  -t predector/predector:1.2.6 \
   -f - \
   .
 ```
 
-Your container should now be available as `predector/predector:1.2.3` in your docker registry `docker images`.
+Your container should now be available as `predector/predector:1.2.6` in your docker registry `docker images`.
 
 
 ### Building the Singularity container the long way
@@ -321,14 +338,14 @@ Modify the source tar archive filenames if necessary.
 export SIGNALP3=signalp-3.0.Linux.tar.Z
 export SIGNALP4=signalp-4.1g.Linux.tar.gz
 export SIGNALP5=signalp-5.0b.Linux.tar.gz
-export SIGNALP6=signalp-6.0c.fast.tar.gz
+export SIGNALP6=signalp-6.0g.fast.tar.gz
 export TARGETP2=targetp-2.0.Linux.tar.gz
 export PHOBIUS=phobius101_linux.tar.gz
 export TMHMM=tmhmm-2.0c.Linux.tar.gz
 export DEEPLOC=deeploc-1.0.All.tar.gz
 
 # Download the .def file
-curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/1.2.3/singularity.def
+curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/1.2.6/singularity.def
 
 # Build the .sif singularity image.
 # Note that `sudo -E` is important, it tells sudo to keep the environment variables
@@ -342,7 +359,7 @@ If you've already built the container using docker, you can convert them to sing
 You don't need to use `sudo` even if your docker installation usually requires it.
 
 ```bash
-singularity build predector.sif docker-daemon://predector/predector:1.2.3
+singularity build predector.sif docker-daemon://predector/predector:1.2.6
 ```
 
 
@@ -372,7 +389,7 @@ Docker containers can be saved as a tarball and copied wherever you like.
 
 ```bash
 # You could pipe this through gzip if you wanted.
-docker save predector/predector:1.2.3 > predector.tar
+docker save predector/predector:1.2.6 > predector.tar
 ```
 
 And on the other end
@@ -403,7 +420,7 @@ Conda:
 ```bash
 nextflow run \
   -resume \
-  -r 1.2.3 \
+  -r 1.2.6 \
   -with-conda /path/to/conda/env \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -414,7 +431,7 @@ Docker:
 ```bash
 nextflow run \
   -resume \
-  -r 1.2.3 \
+  -r 1.2.6 \
   -profile docker \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -425,7 +442,7 @@ Singularity:
 ```bash
 nextflow run \
   -resume \
-  -r 1.2.3 \
+  -r 1.2.6 \
   -with-singularity ./path/to/singularity.sif \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -442,6 +459,13 @@ See below for some ways you can typically provide files to the `--proteome` para
 | Directly specify two files | `--proteome "{folder/file1.fasta,other/file2.fasta}"` (Ensure no spaces at the separating comma)| `--proteome "folder/file1.fasta other/file2.fasta"` |
 
 You can find more info on the Globbing operations that are supported by Nextflow in the [Java documentation](https://docs.oracle.com/javase/tutorial/essential/io/fileOps.html#glob).
+
+
+Predector is designed to run with typical proteomes, e.g. with an average of ~15000 proteins.
+Internally we de-duplicate sequences and split the fasta files into smaller chunks to reduce redundant computation, enhance parallelism, and control peak memory usage.
+You do not need to concatenate your proteomes together, instead you should keep them separate and use the globbing patterns above.
+Inputting a single very large fasta file will potentially cause the pipeline to fail in the final steps producing the final ranking and analysis tables, as the "re-duplicated" results can be extremely large.
+If you are running a task that doesn't naturally separate (e.g. a multi-species dataset downloaded from a UniProtKB query), it's best to chunk the fasta into sets of roughly 20000 (e.g. using [seqkit](https://bioinf.shenwei.me/seqkit/usage/#split)) and use the globbing pattern on those split fastas.
 
 
 ### Accessing and copying the results
@@ -503,6 +527,57 @@ Important parameters are:
   and databases (where applicable) are the same.
   default: don't use any precomputed results.
 
+--chunk_size <int>
+  The number of proteins to run as a single chunk in the pipeline.
+  The input fasta files are split into chunks for checkpointing
+  and parallelism. Reduce this if you are running into RAM errors,
+  but note that nextflow can create a lot of files so this may slow
+  your filesystem down. Increase this to produce fewer files,
+  but note that the runtime of each task will be longer so increase
+  resources accordingly. For a typical fungal proteome (~15k proteins), setting
+  to 1000 is suitable. If running >100k proteins, increasing
+  chunk size to ~10000 may be appropriate.
+  default: 5000
+
+--signalp6_bsize <int>
+  This sets the batch size used by the SignalP6 neural network.
+  SP6 can use a lot of RAM, and reducing the batch size reduces the memory use
+  at the cost of slower speeds. For computers with lots of RAM (e.g. >16GB),
+  increasing this to 64 or higher will speed up.
+  For smaller computers try reducing to 10.
+  default: 32
+
+--no_localizer
+  Don't run LOCALIZER, which can take a long time and isn't strictly needed
+  for prediction of effectors (it's more useful for evaluation).
+
+--no_signalp6
+  Don't run SignalP v6. We've had several issues running SignalP6.
+  This option is primarily here to give users experiencing issues
+  to finish the pipeline without it.
+  If you didn't install SignalP6 in the Predector environment,
+  the pipeline will automatically detect this and skip running SignalP6.
+  In that case this flag isn't strictly necessary, but potentially useful
+  for documenting what was run.
+  THIS OPTION WILL BE REMOVED IN A FUTURE RELEASE.
+
+--no_pfam
+  Don't download and/or run Pfam and Pfamscan. Downloading Pfam is quite slow,
+  even though it isn't particularly big. Sometimes the servers are down too.
+  You might also run your proteomes through something like interproscan, in which
+  case you might not need these results. This means you can keep going without it.
+
+--no_dbcan
+  Don't download and/or run searches against the dbCAN CAZyme dataset.
+  If you're doing this analysis elsewhere, the dbCAN2 servers are down,
+  or just don't need it, this lets to go without it.
+
+--no_phibase
+  Don't download and/or run searches against PHI-base.
+
+--no_effectordb
+  Don't download and/or run searches against Effector HMMs.
+
 -r <version>
   Use a specific version of the pipeline. This version must match one of the
   tags on github <https://github.com/ccdmb/predector/tags>.
@@ -544,12 +619,15 @@ Important parameters are:
   Directory to store pipeline runtime information
   default: 'results/pipeline_info'
 
---chunk_size <int>
-  The number of proteins to run as a single chunk in the pipeline
-  default: 5000
-
 --nostrip
   Don't strip the proteome filename extension when creating the output filenames
+  default: false
+
+--symlink
+  Create symlinks to the pipeline results files in the 'results' folder (instead of copying them there).
+  Note that this behaviour will save disk space, but the results must be copied (following the symlinks)
+  to a different location before cleaning the working directory with 'nextflow clean', see the 
+  'accessing-and-copying-the-results' section in the documentation for more details. 
   default: false
 
 -ansi-log=<true|false>
@@ -569,6 +647,8 @@ Those starting with two hyphens `--` are Predector defined parameters.
 
 In the pipeline ranking output tables we also provide a manual (i.e. not machine learning) ranking score for both effectors `manual_effector_score` and secretion `manual_secretion_score`.
 This was provided so that you could customise the ranking if the ML ranker isn't what you want.
+
+> NOTE: If you decide not to run specific analyses (e.g. signalp6 or Pfam), this may affect comparability between different runs of the pipeline.
 
 These scores are computed by a relatively simple linear function weighting features in the ranking table.
 You can customise the weights applied to the features from the command line.
@@ -593,39 +673,39 @@ has_effector_match = has_phibase_effector_match
 
 | score | feature | default weight | command line option |
 |-------|---------|----------------|---------------------|
-| secretion | `is_secreted` | 3.0 | `--secreted_weight` |
-| secretion | `signalp3_hmm` | 0.25 | `--sigpep_ok_weight` |
-| secretion | `signalp3_nn` | 0.25 | `--sigpep_ok_weight` |
-| secretion | `phobius` | 0.25 | `--sigpep_ok_weight` |
-| secretion | `deepsig` | 0.25 | `--sigpep_ok_weight` |
-| secretion | `signalp4` | 0.5 | `--sigpep_good_weight` |
-| secretion | `signalp5` | 0.5 | `--sigpep_good_weight` |
-| secretion | `signalp6` | 0.5 | `--sigpep_good_weight` |
-| secretion | `targetp_secreted` | 0.5 | `--sigpep_good_weight` |
-| secretion | `multiple_transmembrane` | -10 | `--multiple_transmembrane_weight` |
-| secretion | `single_transmembrane` | -1 | `--single_transmembrane_weight` |
-| secretion | `deeploc_extracellular` | 1 | `--deeploc_extracellular_weight` |
-| secretion | `deeploc_nucleus` | -2 | `--deeploc_intracellular_weight` |
-| secretion | `deeploc_cytoplasm` | -2 | `--deeploc_intracellular_weight` |
-| secretion | `deeploc_mitochondrion` | -2 | `--deeploc_intracellular_weight` |
-| secretion | `deeploc_cell_membrane` | -2 | `--deeploc_intracellular_weight` |
-| secretion | `deeploc_endoplasmic_reticulum` | -2 | `--deeploc_intracellular_weight` |
-| secretion | `deeploc_plastid` | -2 | `--deeploc_intracellular_weight` |
-| secretion | `deeploc_golgi` | -2 | `--deeploc_intracellular_weight` |
-| secretion | `deeploc_lysosome` | -2 | `--deeploc_intracellular_weight` |
-| secretion | `deeploc_peroxisome` | -2 | `--deeploc_intracellular_weight` |
-| secretion | `deeploc_membrane` | -2 | `--deeploc_membrane_weight` |
-| secretion | `targetp_mitochondrial_prob` | -2 | `--targetp_mitochondrial_weight` |
-| effector | `2 * (effectorp1 - 0.5)` | 3 | `--effectorp1_weight` |
-| effector | `2 * (effectorp2 - 0.5)` | 3 | `--effectorp2_weight` |
-| effector | `effectorp3_apoplastic` | 3 | `--effectorp3_apoplastic_weight` |
-| effector | `effectorp3_cytoplasmic` | 3 | `--effectorp3_cytoplastmic_weight` |
-| effector | `effectorp3_noneffector` | -3 | `--effectorp3_noneffector_weight` |
-| effector | `2 * (deepredeff_fungi - 0.5)` | 2 | `--deepredeff_fungi_weight` |
-| effector | `2 * (deepredeff_oomycete - 0.5)` | 2 | `--deepredeff_oomycete_weight` |
-| effector | `has_effector_match` | 5 | `--effector_homology_weight` |
-| effector | `(!has_effector_match) and has_phibase_virulence_match` | 2 | `--virulence_homology_weight` |
-| effector | `has_phibase_lethal_match` | -5 | `--lethal_homology_weight` |
+| secretion | `is_secreted` | 2.0 | `--secreted_weight` |
+| secretion | `signalp3_hmm` | 0.0001 | `--sigpep_ok_weight` |
+| secretion | `signalp3_nn` | 0.0001 | `--sigpep_ok_weight` |
+| secretion | `phobius` | 0.0001 | `--sigpep_ok_weight` |
+| secretion | `deepsig` | 0.0001 | `--sigpep_ok_weight` |
+| secretion | `signalp4` | 0.003 | `--sigpep_good_weight` |
+| secretion | `signalp5` | 0.003 | `--sigpep_good_weight` |
+| secretion | `signalp6` | 0.003 | `--sigpep_good_weight` |
+| secretion | `targetp_secreted` | 0.003 | `--sigpep_good_weight` |
+| secretion | `multiple_transmembrane` | -1 | `--multiple_transmembrane_weight` |
+| secretion | `single_transmembrane` | -0.7 | `--single_transmembrane_weight` |
+| secretion | `deeploc_extracellular` | 1.3 | `--deeploc_extracellular_weight` |
+| secretion | `deeploc_nucleus` | -1.3 | `--deeploc_intracellular_weight` |
+| secretion | `deeploc_cytoplasm` | -1.3 | `--deeploc_intracellular_weight` |
+| secretion | `deeploc_mitochondrion` | -1.3 | `--deeploc_intracellular_weight` |
+| secretion | `deeploc_cell_membrane` | -1.3 | `--deeploc_intracellular_weight` |
+| secretion | `deeploc_endoplasmic_reticulum` | -1.3 | `--deeploc_intracellular_weight` |
+| secretion | `deeploc_plastid` | -1.3 | `--deeploc_intracellular_weight` |
+| secretion | `deeploc_golgi` | -1.3 | `--deeploc_intracellular_weight` |
+| secretion | `deeploc_lysosome` | -1.3 | `--deeploc_intracellular_weight` |
+| secretion | `deeploc_peroxisome` | -1.3 | `--deeploc_intracellular_weight` |
+| secretion | `deeploc_membrane` | -1.3 | `--deeploc_membrane_weight` |
+| secretion | `targetp_mitochondrial_prob` | -0.5 | `--targetp_mitochondrial_weight` |
+| effector | `2 * (effectorp1 - 0.5)` | 0.5 | `--effectorp1_weight` |
+| effector | `2 * (effectorp2 - 0.5)` | 2.5 | `--effectorp2_weight` |
+| effector | `effectorp3_apoplastic` | 0.5 | `--effectorp3_apoplastic_weight` |
+| effector | `effectorp3_cytoplasmic` | 0.5 | `--effectorp3_cytoplastmic_weight` |
+| effector | `effectorp3_noneffector` | -2.5 | `--effectorp3_noneffector_weight` |
+| effector | `2 * (deepredeff_fungi - 0.5)` | 0.1 | `--deepredeff_fungi_weight` |
+| effector | `2 * (deepredeff_oomycete - 0.5)` | 0.0 | `--deepredeff_oomycete_weight` |
+| effector | `has_effector_match` | 2.0 | `--effector_homology_weight` |
+| effector | `(!has_effector_match) and has_phibase_virulence_match` | 0.5 | `--virulence_homology_weight` |
+| effector | `has_phibase_lethal_match` | -2 | `--lethal_homology_weight` |
 
 
 Note that all DeepLoc probability values except `deeploc_membrane` will sum to 1 because they result from
@@ -662,6 +742,8 @@ We have several available profiles that configure where to find software, CPU, m
 | cpu    | c4          | Use up to 4 CPUs/cores per computer/node.                                                                                                                                  |
 | cpu    | c8          | Use up to 8 CPUs/cores ...                                                                                                                                                 |
 | cpu    | c16         | Use up to 16 CPUs/cores ...                                                                                                                                                |
+| memory   | r4          | Use up to 4Gb RAM per computer/node.                                                                                                                                       |
+| memory   | r6          | Use up to 6Gb RAM per computer/node.                                                                                                                                       |
 | memory   | r8          | Use up to 8Gb RAM per computer/node.                                                                                                                                       |
 | memory   | r16         | Use up to 16Gb RAM                                                                                                                                                         |
 | memory   | r32         | Use up to 32Gb RAM                                                                                                                                                         |
@@ -735,7 +817,7 @@ In the config files, you can select these tasks by label.
 
 ### Running different pipeline versions.
 
-We pin the version of the pipeline to run in all of our example commands with the `-r 1.2.3` parameter.
+We pin the version of the pipeline to run in all of our example commands with the `-r 1.2.6` parameter.
 These flags are optional, but recommended so that you know which version you ran.
 Different versions of the pipelines may output different scores, use different parameters, different output formats etc.
 It also re-enforces the link between the pipeline version and the docker container tags.
@@ -748,7 +830,7 @@ If you have previously run Predector and want to update it to use a new version,
    Likewise, you can run old versions of the pipeline by simply changing `-r`.
 
   ```
-  nextflow run -r 1.2.3 -latest ccdmb/predector --proteomes "my_proteins.fasta"
+  nextflow run -r 1.2.6 -latest ccdmb/predector --proteomes "my_proteins.fasta"
   ```
 
 2. You can ask Nextflow to pull new changes without running the pipeline using `nextflow pull ccdmb/predector`.
@@ -807,12 +889,12 @@ Here's a basic workflow using precomputed results.
 
 
 ```
-nextflow run -profile docker -resume -r 1.2.3 ccdmb/predector \
+nextflow run -profile docker -resume -r 1.2.6 ccdmb/predector \
   --proteome my_old_proteome.fasta
 
 cp -L results/deduplicated/new_results.ldjson ./precomputed.ldjson
 
-nextflow run -profile docker -resume -r 1.2.3 ccdmb/predector \
+nextflow run -profile docker -resume -r 1.2.6 ccdmb/predector \
   --proteome my_new_proteome.fasta --precomputed_ldjson ./precomputed.ldjson
 
 cat results/deduplicated/new_results.ldjson >> ./precomputed.ldjson
@@ -858,7 +940,7 @@ Predector internally removes duplicate sequences at the start to avoid redundant
 The `deduplicated` folder contains the deduplicated sequences, results, and a mapping file of the old ids to new ones.
 
 Other directories will be named after the input filenames and each contains several tables.
-An example set of these results is available in the [`test` directory on github](https://github.com/ccdmb/predector/tree/1.2.3/test/test_set_results).
+An example set of these results is available in the [`test` directory on github](https://github.com/ccdmb/predector/tree/1.2.6/test/test_set_results).
 
 ### `deduplicated/`
 
@@ -1153,6 +1235,121 @@ _nf_script_9f2a833e: 9: unable to resolve class download_pfam_dat
 ```
 
 Please update Nextflow to a more recent version (>21) to resolve this issue.
+
+
+### Running/setting up conda environment: `loadable library and perl binaries are mismatched (got handshake key 0xdb80080, needed 0xde00080)`
+
+This will usually happen if the operating system you're running on has some perl libraries in the search path for a different version of perl.
+Unfortunately because conda environments are not isolated from the host operating system like containers are, there isn't much we can do to avoid this.
+The good news is that it's usually an easy fix.
+
+Search your bash environment for `PERL5LIB` or `PERLLIB`. e.g.
+
+```
+env | grep -i "perl"
+```
+
+If either of these are set, it's likely that this is how perl is finding these incompatible options.
+Try `unset`-ing these paths and try running again. e.g.
+
+```
+unset PERL5LIB
+unset PERLLIB
+```
+
+
+If you are on a computer that uses `module`s to import software (e.g. many HPC clusters), check for any loaded perl modules
+as these will usually set the above variables.
+
+```
+# Check for and loaded perl modules
+module list
+
+# unload any relevant perl modules e.g.
+module unload perl
+```
+
+**Note** you will need to unset these environment variables anytime you restart
+a new terminal session and want to use the conda environment.
+Alternatively you can remove the default imports and environment variable settings e.g. in your `~/.bashrc` file to make changes permanent.
+
+If unsetting the variables/unloading modules doesn't work, please let us know and we'll try to resolve the issue.
+We'll need info about any set environment variables before and after loading the conda environment, and the specific conda packages installed.
+
+e.g.
+```
+env > env_before_load.txt
+conda activate predector
+env > env_after_load.txt
+
+conda list > conda_environment.txt
+```
+
+
+### Error while running signalp 6 `ValueError: zero-size array to reduction operation maximum which has no identity`
+
+This is a known issue with some sequences and certain versions of SignalP 6.
+Unfortunately we can't do much about this other than report the troublesome sequence(s) to the developers.
+
+If you contact us or raise an issue we can do that for you.
+Please include the sequences that are causing the issue and the exact version of SignalP 6 that you downloaded so that we can be most helpful.
+Otherwise if you use GitHub you can raise an issue yourself in [their repository](https://github.com/fteufel/signalp-6.0) (note though that the code that's up there isn't actually what it distributed).
+They also list contact emails in their [installation instructions](https://github.com/fteufel/signalp-6.0/blob/main/installation_instructions.md#bugs-and-questions).
+
+
+As a temporary fix you can either re-run the pipeline using the `--no_signalp6` parameter, which will not run SignalP 6 on any sequences.
+Alternatively, you can manually mark this chunk (internally we chunk the input into sets of `--chunk_size` unique sequences (default 5000)) as completed. This will only skip signalp6 for an individual chunk.
+
+1) Find the working directory of the task from the error message.
+It will look like this:
+```
+Work dir:
+  /home/ubuntu/predector_analysis/work/7e/954be70138c4c29467945fade280ab
+```
+
+2) Set the exit code to 0 and create an empty output file:
+
+```
+DIR_CONTAINING_ERROR=/home/ubuntu/predector_analysis/work/7e/954be70138c4c29467945fade280ab
+
+echo "0" > "${DIR_CONTAINING_ERROR}/.exitcode"
+touch "${DIR_CONTAINING_ERROR}/out.ldjson"
+```
+
+3) Re-run the pipeline as you did before with the `-resume` option.
+
+This should restart the pipeline and continue as if SignalP 6 hadn't failed (though it may still fail on a different chunk).
+Note however that if you skip the analysis for one chunk, the manual ranking scores (and probably the learned ranking scores in the near future) won't be reliable (because the other chunks will have more information).
+
+
+### Error while running a process with `Command exit status: 137`
+
+The error-code usually means that you have run out of memory in a task.
+At the time of writing this seems to happen when running SignalP 6 on relatively small computers (e.g. with <6GB RAM available).
+
+General strategies for reducing memory usage are to reduce the `--chunk_size` to below 1000 (say 500).
+Specifically for SignalP 6 you can also try reducing the `--signalp6_bsize` to 10.
+You can read more about these parameters in the [Command line parameters section](#command-line-parameters).
+
+If you encounter this issue in the final steps when producing the output and ranking tables, it may be the case that one of your input fasta files is very large.
+As noted in the [running the pipeline section](#running-the-pipeline), Predector was designed to handle typical proteomes.
+The number of proteomes doesn't really matter because internally we deduplicate and divide the inputs into chunks, but if one single input fasta has say >10e5 proteins, this can cause an issue if you don't have lots of RAM (I find that about 30GB is needed for a few million proteins).
+If your proteins aren't split into proteomes (e.g you're running on a set downloaded from UniProt), it's best to split them yourself to batches of about 20000, and then concatenate the final tables yourself. We can guide you through dealing with this to make use of what you have already computed, so please get in touch.
+
+If you encounter this issue with other processes please let us know.
+We've done our best to keep peak memory use low for most tasks, but there may be cases that we hadn't considered.
+
+
+### Installing with Mamba, `Problem: nothing provides __glibc >=2.17,<3.0.a0 needed by...`
+
+This appears to happen with very old versions of Mamba, and was reported to us [here](https://github.com/ccdmb/predector/issues/77).
+It appears that simply updating mamba will fix the problem.
+
+```
+conda update -n base -c conda-forge mamba
+```
+
+If this does not resolve the problem, please raise another [issue](https://github.com/ccdmb/predector/issues) or [contact us](https://github.com/ccdmb/predector#contact-us).
 
 
 ## FAQ
