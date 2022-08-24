@@ -16,7 +16,6 @@
   - [Building the Singularity container the long way](#building-the-singularity-container-the-long-way)
 - [Copying environments to places where you don't have root user permission](#copying-environments-to-places-where-you-dont-have-root-user-permission)
 - [Running the pipeline](#running-the-pipeline)
-  - [Accessing and copying the results](#accessing-and-copying-the-results)
   - [Command line parameters](#command-line-parameters)
   - [Manual ranking scores](#manual-ranking-scores)
   - [Profiles and configuration](#profiles-and-configuration)
@@ -25,6 +24,7 @@
   - [Running different pipeline versions](#running-different-pipeline-versions)
   - [Providing pre-downloaded Pfam, PHI-base, and dbCAN datasets](#providing-pre-downloaded-pfam-phi-base-and-dbcan-datasets)
   - [Providing pre-computed results to skip already processed proteins](#providing-pre-computed-results-to-skip-already-processed-proteins)
+  - [Accessing and copying results](#accessing-and-copying-results)
   - [Cleaning up](#cleaning-up)
 - [Pipeline output](#pipeline-output)
   - [`deduplicated/`](#deduplicated)
@@ -34,6 +34,8 @@
   - [Individual results tables](#individual-results-tables)
   - [`*.ldjson`](#ldjson)
   - [`pipeline_info/`](#pipelineinfo)
+  - [Linking vs copying results](#linking-vs-copying-results)
+  - [Mapping results to genomes coordinates for genome browsers](#mapping-results-to-genomes-coordinates-for-genome-browsers)
 - [Common issues](#common-issues)
   - [`` Cannot find revision `X.X.X` -- Make sure that it exists in the remote repository `https://github.com/ccdmb/predector` ``](#-cannot-find-revision-xxx----make-sure-that-it-exists-in-the-remote-repository-httpsgithubcomccdmbpredector-)
   - [Running with docker `Unable to find image 'predector/predector:X.X.X' locally`](#running-with-docker-unable-to-find-image-predectorpredectorxxx-locally)
@@ -43,7 +45,7 @@
   - [Running/setting up conda environment: `loadable library and perl binaries are mismatched (got handshake key 0xdb80080, needed 0xde00080)`](#runningsetting-up-conda-environment-loadable-library-and-perl-binaries-are-mismatched-got-handshake-key-0xdb80080-needed-0xde00080)
   - [Error while running signalp 6 `ValueError: zero-size array to reduction operation maximum which has no identity`](#error-while-running-signalp-6-valueerror-zero-size-array-to-reduction-operation-maximum-which-has-no-identity)
   - [Error while running a process with `Command exit status: 137`](#error-while-running-a-process-with-command-exit-status-137)
-  - [Installing with Mamba, `Problem: nothing provides __glibc >=2.17,<3.0.a0 needed by...`](#https://github.com/ccdmb/predector/wiki/1.2.6#installing-with-mamba-problem-nothing-provides-__glibc-21730a0-needed-by)
+  - [Installing with Mamba, `Problem: nothing provides __glibc >=2.17,<3.0.a0 needed by...`](#installing-with-mamba-problem-nothing-provides-glibc-21730a0-needed-by)
 - [FAQ](#faq)
   - [What do Predector "effector scores" actually mean?](#what-do-predector-effector-scores-actually-mean)
   - [How should I cite Predector?](#how-should-i-cite-predector)
@@ -163,7 +165,7 @@ For singularity and docker container building you may be prompted for your root 
 ```bash
 ENVIRONMENT=docker
 
-curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.2.6/install.sh" \
+curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.2.7/install.sh" \
 | bash -s "${ENVIRONMENT}" \
     -3 signalp-3.0.Linux.tar.Z \
     -4 signalp-4.1g.Linux.tar.gz \
@@ -175,7 +177,7 @@ curl -s "https://raw.githubusercontent.com/ccdmb/predector/1.2.6/install.sh" \
     -p phobius101_linux.tar.gz
 ```
 
-This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:1.2.6`) or singularity (file `./predector.sif`) containers.
+This will create the conda environment (named `predector`), or the docker (tagged `predector/predector:1.2.7`) or singularity (file `./predector.sif`) containers.
 
 **Take note of the message given upon completion**, which will tell you how to use the container or environment with Predector.
 
@@ -186,7 +188,7 @@ You can also save the install script locally and run `install.sh --help` to find
 
 ```
 -n|--name         -- For conda, sets the environment name (default: 'predector').
-                     For docker, sets the image tag (default: 'predector/predector:1.2.6').
+                     For docker, sets the image tag (default: 'predector/predector:1.2.7').
                      For singularity, sets the output image filename (default: './predector.sif').
 -c|--conda-prefix -- If set, use this as the location to store the built conda
                      environment instead of setting a name and using the default
@@ -229,25 +231,25 @@ Use one of the commands below using information given upon completion of depende
 Using conda:
 
 ```bash
-nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 1.2.6 ccdmb/predector
+nextflow run -profile test -with-conda /home/username/path/to/environment -resume -r 1.2.7 ccdmb/predector
 ```
 
 Using docker:
 
 ```bash
-nextflow run -profile test,docker -resume -r 1.2.6 ccdmb/predector
+nextflow run -profile test,docker -resume -r 1.2.7 ccdmb/predector
 
 # if your docker configuration requires sudo use this profile instead
-nextflow run -profile test,docker_sudo -resume -r 1.2.6 ccdmb/predector
+nextflow run -profile test,docker_sudo -resume -r 1.2.7 ccdmb/predector
 ```
 
 Using singularity:
 
 ```bash
-nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 1.2.6 ccdmb/predector
+nextflow run -profile test -with-singularity path/to/predector.sif -resume -r 1.2.7 ccdmb/predector
 
 # or if you've build the container using docker and it's in your local docker registry.
-nextflow run -profile test,singularity -resume -r 1.2.6 ccdmb/predector
+nextflow run -profile test,singularity -resume -r 1.2.7 ccdmb/predector
 ```
 
 ## Extended dependency install guide
@@ -270,7 +272,7 @@ First we create the conda environment, which includes the non-proprietary depend
 
 ```bash
 # Download the environment config file.
-curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/1.2.6/environment.yml
+curl -o environment.yml https://raw.githubusercontent.com/ccdmb/predector/1.2.7/environment.yml
 
 # Create the environment
 conda env create -f environment.yml
@@ -304,7 +306,7 @@ Modify the source `.tar` archive filenames in the command if necessary.
 Depending on how you installed docker you may need to use `sudo docker` in place of `docker`.
 
 ```bash
-curl -s https://raw.githubusercontent.com/ccdmb/predector/1.2.6/Dockerfile \
+curl -s https://raw.githubusercontent.com/ccdmb/predector/1.2.7/Dockerfile \
 | docker build \
   --build-arg SIGNALP3=signalp-3.0.Linux.tar.Z \
   --build-arg SIGNALP4=signalp-4.1g.Linux.tar.gz \
@@ -314,12 +316,12 @@ curl -s https://raw.githubusercontent.com/ccdmb/predector/1.2.6/Dockerfile \
   --build-arg PHOBIUS=phobius101_linux.tar.gz \
   --build-arg TMHMM=tmhmm-2.0c.Linux.tar.gz \
   --build-arg DEEPLOC=deeploc-1.0.All.tar.gz \
-  -t predector/predector:1.2.6 \
+  -t predector/predector:1.2.7 \
   -f - \
   .
 ```
 
-Your container should now be available as `predector/predector:1.2.6` in your docker registry `docker images`.
+Your container should now be available as `predector/predector:1.2.7` in your docker registry `docker images`.
 
 
 ### Building the Singularity container the long way
@@ -345,7 +347,7 @@ export TMHMM=tmhmm-2.0c.Linux.tar.gz
 export DEEPLOC=deeploc-1.0.All.tar.gz
 
 # Download the .def file
-curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/1.2.6/singularity.def
+curl -o ./singularity.def https://raw.githubusercontent.com/ccdmb/predector/1.2.7/singularity.def
 
 # Build the .sif singularity image.
 # Note that `sudo -E` is important, it tells sudo to keep the environment variables
@@ -359,7 +361,7 @@ If you've already built the container using docker, you can convert them to sing
 You don't need to use `sudo` even if your docker installation usually requires it.
 
 ```bash
-singularity build predector.sif docker-daemon://predector/predector:1.2.6
+singularity build predector.sif docker-daemon://predector/predector:1.2.7
 ```
 
 
@@ -389,7 +391,7 @@ Docker containers can be saved as a tarball and copied wherever you like.
 
 ```bash
 # You could pipe this through gzip if you wanted.
-docker save predector/predector:1.2.6 > predector.tar
+docker save predector/predector:1.2.7 > predector.tar
 ```
 
 And on the other end
@@ -420,7 +422,7 @@ Conda:
 ```bash
 nextflow run \
   -resume \
-  -r 1.2.6 \
+  -r 1.2.7 \
   -with-conda /path/to/conda/env \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -431,7 +433,7 @@ Docker:
 ```bash
 nextflow run \
   -resume \
-  -r 1.2.6 \
+  -r 1.2.7 \
   -profile docker \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -442,7 +444,7 @@ Singularity:
 ```bash
 nextflow run \
   -resume \
-  -r 1.2.6 \
+  -r 1.2.7 \
   -with-singularity ./path/to/singularity.sif \
   ccdmb/predector \
   --proteome "my_proteomes/*.faa"
@@ -466,24 +468,6 @@ Internally we de-duplicate sequences and split the fasta files into smaller chun
 You do not need to concatenate your proteomes together, instead you should keep them separate and use the globbing patterns above.
 Inputting a single very large fasta file will potentially cause the pipeline to fail in the final steps producing the final ranking and analysis tables, as the "re-duplicated" results can be extremely large.
 If you are running a task that doesn't naturally separate (e.g. a multi-species dataset downloaded from a UniProtKB query), it's best to chunk the fasta into sets of roughly 20000 (e.g. using [seqkit](https://bioinf.shenwei.me/seqkit/usage/#split)) and use the globbing pattern on those split fastas.
-
-
-### Accessing and copying the results
-
-By default the results of the pipeline are stored in the `results` folder. You can change this directory using the `--outdir` parameter to the pipeline.
-You can find more details on the outputs in the [pipeline output](#pipeline-output) section.
-
-It's important to note that nextflow [symbolically links](https://en.wikipedia.org/wiki/Symbolic_link) results files from the `work` directory, to the specified output directory.
-This saves some space, but requires a bit of extra care when copying and deleting files.
-If you delete the `work` folder you will also be deleting the actual contents of the results, and you'll be left with a pointer to a non-existent file.
-**Make sure you copy any files that you want to keep before deleting anything**.
-
-If you use the linux [`cp`](https://linux.die.net/man/1/cp) command to copy results, please **make sure to use the `-L` flag**.
-This ensures that you copy the contents of the file rather than just copying another link to the file.
-[`rsync`](https://linux.die.net/man/1/rsync) also requires using an `-L` flag to copy the contents rather than a link.
-[`scp`](https://linux.die.net/man/1/scp) will always follow links to copy the contents, so no special care is necessary.
-
-If you use a different tool, please make sure that it copies the contents.
 
 
 ### Command line parameters
@@ -626,8 +610,8 @@ Important parameters are:
 --symlink
   Create symlinks to the pipeline results files in the 'results' folder (instead of copying them there).
   Note that this behaviour will save disk space, but the results must be copied (following the symlinks)
-  to a different location before cleaning the working directory with 'nextflow clean', see the 
-  'accessing-and-copying-the-results' section in the documentation for more details. 
+  to a different location before cleaning the working directory with 'nextflow clean', see the
+  'accessing-and-copying-the-results' section in the documentation for more details.
   default: false
 
 -ansi-log=<true|false>
@@ -817,7 +801,7 @@ In the config files, you can select these tasks by label.
 
 ### Running different pipeline versions.
 
-We pin the version of the pipeline to run in all of our example commands with the `-r 1.2.6` parameter.
+We pin the version of the pipeline to run in all of our example commands with the `-r 1.2.7` parameter.
 These flags are optional, but recommended so that you know which version you ran.
 Different versions of the pipelines may output different scores, use different parameters, different output formats etc.
 It also re-enforces the link between the pipeline version and the docker container tags.
@@ -830,7 +814,7 @@ If you have previously run Predector and want to update it to use a new version,
    Likewise, you can run old versions of the pipeline by simply changing `-r`.
 
   ```
-  nextflow run -r 1.2.6 -latest ccdmb/predector --proteomes "my_proteins.fasta"
+  nextflow run -r 1.2.7 -latest ccdmb/predector --proteomes "my_proteins.fasta"
   ```
 
 2. You can ask Nextflow to pull new changes without running the pipeline using `nextflow pull ccdmb/predector`.
@@ -889,12 +873,12 @@ Here's a basic workflow using precomputed results.
 
 
 ```
-nextflow run -profile docker -resume -r 1.2.6 ccdmb/predector \
+nextflow run -profile docker -resume -r 1.2.7 ccdmb/predector \
   --proteome my_old_proteome.fasta
 
 cp -L results/deduplicated/new_results.ldjson ./precomputed.ldjson
 
-nextflow run -profile docker -resume -r 1.2.6 ccdmb/predector \
+nextflow run -profile docker -resume -r 1.2.7 ccdmb/predector \
   --proteome my_new_proteome.fasta --precomputed_ldjson ./precomputed.ldjson
 
 cat results/deduplicated/new_results.ldjson >> ./precomputed.ldjson
@@ -914,12 +898,26 @@ Future versions may be able to download precomputed results from a server.
 It's something we're working on.
 
 
-### Cleaning up
+### Accessing and copying results
+
 
 Nextflow will dump a bunch of things in the directory that you run it in, and if you've run a lot of
 datasets it might be taking up a lot of space or the many files might slow down your filesystem.
-Note that the results will only be [symbolically linked](https://en.wikipedia.org/wiki/Symbolic_link) from the `work` directory.
-If you need to copy files from the results folder, make sure you use the `-L` flag to `cp`.
+By default Nextflow avoids this by [symbolically linking](https://en.wikipedia.org/wiki/Symbolic_link) files in the `results` directory to the `work` directory.
+This means however that if you delete the `work` directory, you lose the results.
+As this is is not known to users that are unfamiliar with Nextflow, as of Predector version 1.2.7 we copy the results instead of symlinking.
+
+If you need to conserve disk space, you can recover the original sym-linking behaviour by adding the `--symlink` flag at runtime.
+Note that when copying files from the `results` directory, make sure you use the `-L` flag to `cp` to ensure that the contents of the file are copied rather than just another symbolic link to the file in `work`.
+
+eg.
+
+```
+cp -rL results/ copied_results/
+```
+
+
+### Cleaning up
 
 Once you've got what you need from the `results` folder:
 
@@ -928,6 +926,7 @@ rm -rf -- work results .nextflow*
 ```
 
 Will clean up what's in your working directory.
+Alternatively you can use the [`nextflow clean`](https://www.nextflow.io/docs/latest/cli.html#clean) command to gain more control over what is removed from `work` etc.
 
 ## Pipeline output
 
@@ -940,7 +939,7 @@ Predector internally removes duplicate sequences at the start to avoid redundant
 The `deduplicated` folder contains the deduplicated sequences, results, and a mapping file of the old ids to new ones.
 
 Other directories will be named after the input filenames and each contains several tables.
-An example set of these results is available in the [`test` directory on github](https://github.com/ccdmb/predector/tree/1.2.6/test/test_set_results).
+An example set of these results is available in the [`test` directory on github](https://github.com/ccdmb/predector/tree/1.2.7/test/test_set_results).
 
 ### `deduplicated/`
 
@@ -1084,6 +1083,9 @@ The columns are:
 | `attributes` | A semi-colon delimited list of `key=value` pairs | In here the remaining raw results and scores will be present. Of particular interest are the [`Gap` and `Target` attributes](https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md#the-gap-attribute), which define what database match an alignment found and the bounds in the matched sequence, and match/mismatch positions. Some punctuation characters will be escaped using [URL escape rules](https://en.wikipedia.org/wiki/Percent-encoding#Reserved_characters). For example, commas `,` will be escaped as `%2C`. |
 
 
+[You can map these GFF3 results onto your genomes!](#mapping-results-to-genomes-coordinates-for-genome-browsers).
+
+
 ### Individual results tables
 
 There are a bunch of tables that are just TSV versions of the original outputs.
@@ -1155,6 +1157,67 @@ with open("results.ldjson", "r") as handle:
 
 Contains details of how the pipeline ran.
 Each file shows run-times, memory and CPU usage etc.
+
+
+
+### Linking vs copying results.
+
+By default in Predector the results of the pipeline are copied from the `work` folder to the `results` folder.
+Note that this is **not** the default behaviour for Nextflow pipelines, which instead [symbolically links](https://en.wikipedia.org/wiki/Symbolic_link) results files from the `work` directory, to the specified output directory.
+**If you want to recover the default Nextflow behaviour (i.e. symlinking rather than copying results), you can use the `--symlink` parameter.**
+
+Symlinking saves some space and time, but requires a bit of extra care when copying and deleting files.
+If you delete the `work` folder you will also be deleting the actual contents of the results, and you'll be left with a pointer to a non-existent file.
+**Make sure you copy any files that you want to keep before deleting anything**.
+
+If you use the linux [`cp`](https://linux.die.net/man/1/cp) command to copy results, please **make sure to use the `-L` flag**.
+This ensures that you copy the contents of the file rather than just copying another link to the file.
+[`rsync`](https://linux.die.net/man/1/rsync) also requires using an `-L` flag to copy the contents rather than a link.
+[`scp`](https://linux.die.net/man/1/scp) will always follow links to copy the contents, so no special care is necessary.
+
+If you use a different tool, please make sure that it copies the contents.
+
+
+### Mapping results to genomes coordinates for genome browsers
+
+The GFFs and score results from Predector can be projected onto your genomes for easy visualisation with genome browsers.
+We use the GFF that you used to extract the proteins to map protein coordinates back onto CDS features in your genome GFF.
+
+Both utilities are provided as part of the `predector-utils` package (https://github.com/ccdmb/predector-utils).
+
+[`predutils map_to_genome`](https://github.com/ccdmb/predector-utils#predutils-map_to_genome) maps the predector `.gff3` results to your genome, producing a genomic GFF.
+[`predutils score_to_genome`](https://github.com/ccdmb/predector-utils#predutils-score_to_genome) maps scores from the `-ranked.tsv` table onto your genome, producing bedgraph files (https://bedtools.readthedocs.io/en/latest/content/tools/unionbedg.html)
+
+Since predector-utils is installed as part of the predector environment you can use the same environment.
+
+```
+# conda
+conda activate predector
+predutils map_to_genome -o test_set-genomic.gff3 test_set.gff3 results/test_set/test_set.gff3
+predutils scores_to_genome -o test_set-scores.bedgraph test_set.gff3 results/test_set/test_set-ranked.tsv
+
+
+# docker
+docker run --rm -it \
+  -v "${PWD}":/data:rw \
+  -w /data ccdmb/predector:1.2.7 \
+  "predutils map_to_genome -o test_set-genomic.gff3 test_set.gff3 results/test_set/test_set.gff3"
+
+docker run --rm -it \
+  -v "${PWD}":/data:rw \
+  -w /data ccdmb/predector:1.2.7 \
+  "predutils score_to_genome -o test_set-scores.bedgraph test_set.gff3 results/test_set/test_set-ranked.tsv"
+
+# Singularity
+# singularity automatically mounts the current working directory
+singularity exec ./predector.sif predutils map_to_genome -o test_set-genomic.gff3 test_set.gff3 results/test_set/test_set.gff3
+singularity exec ./predector.sif predutils score_to_genome -o test_set-scores.bedgraph test_set.gff3 results/test_set/test_set-ranked.tsv
+```
+
+
+For more details and options, see the [predector utils documentation](https://github.com/ccdmb/predector-utils) for [`map_to_genome`](https://github.com/ccdmb/predector-utils#predutils-map_to_genome) and [`score_to_genome`](https://github.com/ccdmb/predector-utils#predutils-score_to_genome).
+In particular, you may need to change the `--id` parameter which tells us how the protein names correspond to entries in your genome GFF.
+
 
 ## Common issues
 
